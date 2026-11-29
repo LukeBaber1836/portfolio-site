@@ -9,9 +9,9 @@ import { FormField, TextInput } from "@/components/shared/FormField";
 import { FieldSelect, FieldSelectItem } from "@/components/shared/FieldSelect";
 import { SubmitButton } from "@/components/shared/SubmitButton";
 import { SettingsSection } from "@/components/admin/SettingsSection";
-import type { PublicSettings } from "@/lib/services/settings";
+import type { Settings } from "@/lib/db/schema";
 
-export function SettingsForm({ settings }: { settings: PublicSettings }) {
+export function SettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [v, setV] = useState({
     businessName: settings.businessName,

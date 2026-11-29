@@ -6,7 +6,7 @@ import { and, desc, eq, isNotNull, lt, ne } from "drizzle-orm";
 import { UserError } from "@/lib/actions";
 import { db } from "@/lib/db";
 import { projects, siteAnalytics, siteHealthChecks, type SiteHealthCheckRow } from "@/lib/db/schema";
-import { getPageSpeedKey } from "@/lib/site-health/pagespeed-key";
+import { env } from "@/lib/env";
 import { parsePsiError, parsePsiResult, type PsiLab, type PsiScores } from "@/lib/site-health/psi";
 import type { SiteHealthCheck } from "@/lib/analytics/types";
 
@@ -55,8 +55,7 @@ function describeError(err: unknown): string {
 async function pageSpeed(url: string): Promise<{ scores: PsiScores; lab: PsiLab }> {
   const params = new URLSearchParams({ url, strategy: "MOBILE" });
   for (const c of ["PERFORMANCE", "ACCESSIBILITY", "BEST_PRACTICES", "SEO"]) params.append("category", c);
-  const apiKey = await getPageSpeedKey();
-  if (apiKey) params.set("key", apiKey.key);
+  if (env.PAGESPEED_API_KEY) params.set("key", env.PAGESPEED_API_KEY);
 
   const res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params}`, {
     cache: "no-store",

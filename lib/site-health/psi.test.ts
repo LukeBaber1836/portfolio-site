@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { classifyPsiKeyCheck, parsePsiError, parsePsiResult } from "./psi";
+import { parsePsiError, parsePsiResult } from "./psi";
 
 const sample = {
   lighthouseResult: {
@@ -40,23 +40,5 @@ describe("parsePsiError", () => {
       "Lighthouse returned error: FAILED_DOCUMENT_REQUEST",
     );
     expect(parsePsiError(null, 502)).toBe("HTTP 502");
-  });
-});
-
-describe("classifyPsiKeyCheck", () => {
-  it("rejects an invalid key", () => {
-    const json = { error: { code: 400, message: "API key not valid. Please pass a valid API key.", details: [{ reason: "API_KEY_INVALID" }] } };
-    expect(classifyPsiKeyCheck(400, json)).toMatchObject({ error: expect.any(String) });
-  });
-  it("rejects a disabled API or permission error", () => {
-    const disabled = { error: { code: 403, status: "PERMISSION_DENIED", message: "PageSpeed Insights API has not been used in project 1 before or it is disabled.", details: [{ reason: "SERVICE_DISABLED" }] } };
-    expect(classifyPsiKeyCheck(403, disabled)).toMatchObject({ error: expect.stringContaining("Enable the PageSpeed") });
-    expect(classifyPsiKeyCheck(403, null)).toMatchObject({ error: expect.any(String) });
-    expect(classifyPsiKeyCheck(200, { error: { status: "PERMISSION_DENIED" } })).toMatchObject({ error: expect.any(String) });
-  });
-  it("accepts anything else", () => {
-    expect(classifyPsiKeyCheck(400, { error: { code: 400, message: "Invalid value at 'url'", status: "INVALID_ARGUMENT" } })).toBe("ok");
-    expect(classifyPsiKeyCheck(429, { error: { message: "Quota exceeded" } })).toBe("ok");
-    expect(classifyPsiKeyCheck(500, null)).toBe("ok");
   });
 });

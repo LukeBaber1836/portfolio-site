@@ -38,26 +38,3 @@ export function parsePsiError(json: unknown, status: number): string {
   const firstLine = message.split(/[\n.]/)[0]?.trim() ?? message;
   return firstLine.length > 160 ? `${firstLine.slice(0, 157)}...` : firstLine;
 }
-
-const ENABLE_HINT = "Enable the PageSpeed Insights API on that Google Cloud project.";
-
-/**
- * Classifies the response of a deliberately bad-URL PSI request made with a candidate key.
- * Google rejects an invalid key with 400 before it looks at the URL; anything else
- * (URL error, 5xx, 429) means the key itself got through.
- */
-export function classifyPsiKeyCheck(status: number, json: unknown): "ok" | { error: string } {
-  const err = (json as { error?: { status?: string; message?: string; details?: { reason?: string }[] } } | null)?.error;
-  const message = err?.message ?? "";
-  const reasons = (err?.details ?? []).map((d) => d?.reason);
-  if (reasons.includes("API_KEY_INVALID") || /api key not valid/i.test(message)) {
-    return { error: "Google rejected this key. Check that you copied all of it." };
-  }
-  if (reasons.includes("SERVICE_DISABLED") || /has not been used|is disabled/i.test(message)) {
-    return { error: `That key's project has the API turned off. ${ENABLE_HINT}` };
-  }
-  if (err?.status === "PERMISSION_DENIED" || status === 403) {
-    return { error: `Google denied this key. ${ENABLE_HINT} If the key is restricted, allow the PageSpeed Insights API.` };
-  }
-  return "ok";
-}
