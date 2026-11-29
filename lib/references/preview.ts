@@ -44,6 +44,16 @@ export function hostOf(url: string): string | null {
   }
 }
 
+/**
+ * Image src for a site screenshot, served by /api/site-preview (Microlink's own screenshot links
+ * expire, so stored ones go blank). `v` changes with the URL so caches pick up a new site.
+ */
+export function sitePreviewSrc(kind: "project" | "reference", id: string, url: string) {
+  let h = 2166136261;
+  for (let i = 0; i < url.length; i++) h = Math.imul(h ^ url.charCodeAt(i), 16777619);
+  return `/api/site-preview/${kind}/${id}?v=${(h >>> 0).toString(36)}`;
+}
+
 /** The project domain the portal hero shows: the featured one, else whichever URL is set. */
 export function featuredSiteOf(p: { productionUrl: string | null; devUrl: string | null; featuredSite: "production" | "dev" }) {
   const prod = p.productionUrl ? { kind: "production" as const, url: p.productionUrl, label: "Live site" } : null;

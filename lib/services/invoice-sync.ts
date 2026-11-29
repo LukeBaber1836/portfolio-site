@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, lt, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 
 import { db } from "@/lib/db";
@@ -187,6 +187,31 @@ export async function handleStripeEvent(event: Stripe.Event) {
     // Leave processed_at null so Stripe's retry reprocesses it.
     console.error("[stripe] webhook processing failed", event.type, event.id, err);
     throw err;
+  }
+}
+
+/**
+ * Safety net for missed webhooks (misconfigured endpoint, outage): re-reads open invoices from
+ * Stripe so a paid invoice never keeps showing as due. Throttled per invoice by updated_at, so
+ * calling it on every page view costs one cheap query when nothing is stale. Never throws.
+ */
+export async function reconcileOpenInvoices(opts: { clientId?: string; staleAfterMs?: number } = {}) {
+  const cutoff = new Date(Date.now() - (opts.staleAfterMs ?? 10 * 60_000));
+  try {
+    const stale = await db
+      .select({ id: invoices.id, stripeInvoiceId: invoices.stripeInvoiceId })
+      .from(invoices)
+      .where(and(eq(invoices.status, "open"), lt(invoices.updatedAt, cutoff), opts.clientId ? eq(invoices.clientId, opts.clientId) : undefined));
+    const results = await Promise.allSettled(
+      stale.map(async (row) => {
+        await syncInvoiceFromStripe(row.stripeInvoiceId);
+        // Stamp the check even when nothing changed, so the throttle holds.
+        await db.update(invoices).set({ updatedAt: new Date() }).where(eq(invoices.id, row.id));
+      }),
+    );
+    for (const r of results) if (r.status === "rejected") console.error("[stripe] invoice reconcile failed", r.reason);
+  } catch (err) {
+    console.error("[stripe] invoice reconcile failed", err);
   }
 }
 

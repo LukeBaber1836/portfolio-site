@@ -40,8 +40,11 @@ export function UploadDropbox({
   projects,
   initialProjectId,
   onUploaded,
+  hasEarlierFiles = false,
 }: {
   projects: UploadProject[];
+  /** The client has files on finished projects (shown below), so the empty state shouldn't read as "nothing here". */
+  hasEarlierFiles?: boolean;
   initialProjectId?: string;
   /** Fires once per file that lands in storage, so the folder browser can refresh that folder. */
   onUploaded?: (projectId: string, kind: UploadKind) => void;
@@ -66,13 +69,13 @@ export function UploadDropbox({
   const ready = Boolean(projectId);
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? "Project";
 
-  // Keep ?project= in the URL without a server round trip.
+  // Keep ?project= in the URL without a server round trip. Only when there's a real choice here:
+  // otherwise the param belongs to the file browser (which can show completed projects too).
   useEffect(() => {
+    if (!projectId || projects.length < 2) return;
     const params = new URLSearchParams(window.location.search);
-    if (projectId && projects.length > 1) params.set("project", projectId);
-    else params.delete("project");
-    const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    params.set("project", projectId);
+    window.history.replaceState(null, "", `?${params}`);
   }, [projectId, projects.length]);
 
   const patch = useCallback((id: string, update: Partial<QueueItem>) => {
@@ -226,8 +229,12 @@ export function UploadDropbox({
       <div className="rounded-lg border border-line bg-surface">
         <EmptyState
           compact
-          title="No active projects yet"
-          description="Once a project is set up, you can send pictures, videos, and files for it here."
+          title={hasEarlierFiles ? "Uploads are closed" : "No active projects yet"}
+          description={
+            hasEarlierFiles
+              ? "Uploads open again when a new project starts. Files from earlier projects are below."
+              : "Once a project is set up, you can send pictures, videos, and files for it here."
+          }
         />
       </div>
     );

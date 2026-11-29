@@ -19,7 +19,7 @@ import { emails } from "@/lib/email/messages";
 import { emailRedirectNotice, sendEmail } from "@/lib/email/send";
 import { formatDate, formatHours, formatMoney, todayIso } from "@/lib/format";
 import { audit } from "@/lib/services/audit";
-import { clientContacts, deleteInvoiceRow, syncInvoiceFromStripe } from "@/lib/services/invoice-sync";
+import { clientContacts, deleteInvoiceRow, reconcileOpenInvoices, syncInvoiceFromStripe } from "@/lib/services/invoice-sync";
 import { getSettings } from "@/lib/services/settings";
 import { assertStripeAccount, stripe } from "@/lib/stripe/client";
 
@@ -27,6 +27,7 @@ export type InvoiceListFilter = { status?: InvoiceStatus | "overdue"; clientId?:
 
 export async function listInvoices(filter: InvoiceListFilter = {}) {
   await requireAdmin();
+  await reconcileOpenInvoices({ clientId: filter.clientId });
   const conditions = [];
   if (filter.clientId) conditions.push(eq(invoices.clientId, filter.clientId));
   if (filter.status === "overdue") {

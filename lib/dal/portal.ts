@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { and, asc, desc, eq, gte, isNotNull, lt, ne, notInArray, sql } from "drizzle-orm";
 
 import { UserError } from "@/lib/actions";
@@ -23,6 +25,7 @@ import {
 import { env } from "@/lib/env";
 import { emails } from "@/lib/email/messages";
 import { sendEmail } from "@/lib/email/send";
+import { reconcileOpenInvoices } from "@/lib/services/invoice-sync";
 import { serviceLabel } from "@/lib/status";
 import { StorageError, deleteEntry, getOrRotateShare, isStorageEnabled, listFolder, renameEntry } from "@/lib/storage/filebrowser";
 import { normalizeStoragePath } from "@/lib/storage/paths";
@@ -30,6 +33,9 @@ import { CLOSED_PROJECT_STATUSES, UPLOAD_CHUNK_BYTES, safeFileName } from "@/lib
 
 // Every function here derives the client from the session via requireClient().
 // No function accepts a client id from the caller.
+
+/** Re-checks this client's open invoices against Stripe once per request (throttled inside). */
+const syncOpenInvoices = cache((clientId: string) => reconcileOpenInvoices({ clientId }));
 
 const visibleProject = (clientId: string) =>
   and(eq(projects.clientId, clientId), eq(projects.clientVisible, true));
@@ -50,6 +56,7 @@ const entryFields = {
 
 export async function portalOverview() {
   const { client } = await requireClient();
+  await syncOpenInvoices(client.id);
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -230,6 +237,7 @@ export async function portalHourMonths() {
 
 export async function portalInvoices() {
   const { client } = await requireClient();
+  await syncOpenInvoices(client.id);
   return db
     .select()
     .from(invoices)
@@ -239,6 +247,7 @@ export async function portalInvoices() {
 
 export async function portalInvoice(id: string) {
   const { client } = await requireClient();
+  await syncOpenInvoices(client.id);
   const [invoice] = await db
     .select()
     .from(invoices)
@@ -262,6 +271,7 @@ export async function portalInvoice(id: string) {
 
 export async function portalOpenInvoiceCount() {
   const { client } = await requireClient();
+  await syncOpenInvoices(client.id);
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(invoices)
@@ -373,6 +383,19 @@ export async function portalUploadProjects() {
     .select({ id: projects.id, name: projects.name, status: projects.status })
     .from(projects)
     .where(acceptsUploads(client.id))
+    .orderBy(sql`case ${projects.status} when 'review' then 0 when 'in_progress' then 1 when 'planned' then 2 else 3 end`, desc(projects.updatedAt));
+}
+
+/**
+ * Projects whose files the client can browse: every visible project with a storage folder,
+ * including completed ones. Uploads stay limited to open projects (portalUploadProjects).
+ */
+export async function portalFileProjects() {
+  const { client } = await requireClient();
+  return db
+    .select({ id: projects.id, name: projects.name, status: projects.status })
+    .from(projects)
+    .where(and(visibleProject(client.id), isNotNull(projects.storageFolder)))
     .orderBy(sql`case ${projects.status} when 'review' then 0 when 'in_progress' then 1 when 'planned' then 2 else 3 end`, desc(projects.updatedAt));
 }
 

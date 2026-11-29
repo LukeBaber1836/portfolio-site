@@ -13,13 +13,15 @@ import { emails } from "@/lib/email/messages";
 import { sendEmail } from "@/lib/email/send";
 import { BUSINESS_TZ, formatDate } from "@/lib/format";
 import { audit } from "@/lib/services/audit";
-import { clientContacts, listOverdueInvoices } from "@/lib/services/invoice-sync";
+import { clientContacts, listOverdueInvoices, reconcileOpenInvoices } from "@/lib/services/invoice-sync";
 import { getSettings } from "@/lib/services/settings";
 
 const REMINDER_EVERY_DAYS = 7;
 
 /** Daily: nudge clients about overdue invoices, at most once a week per invoice. */
 export async function runInvoiceReminders() {
+  // Never chase an invoice that was paid but whose webhook was missed.
+  await reconcileOpenInvoices({ staleAfterMs: 0 });
   const overdue = await listOverdueInvoices();
   let sent = 0;
   for (const { invoice } of overdue) {

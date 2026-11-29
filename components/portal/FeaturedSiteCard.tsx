@@ -7,7 +7,7 @@ import { ArrowRight, Globe } from "lucide-react";
 import { statusBadgeFor } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { faviconForUrl, hostOf } from "@/lib/references/preview";
+import { faviconForUrl, hostOf, sitePreviewSrc } from "@/lib/references/preview";
 import { PROJECT_STATUS } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export function FeaturedSiteCard({
   project,
   site,
 }: {
-  project: { id: string; name: string; status: string; progressPct: number; siteScreenshotUrl: string | null };
+  project: { id: string; name: string; status: string; progressPct: number };
   site: { url: string; label: string };
 }) {
   const [broken, setBroken] = useState(false);
@@ -45,9 +45,9 @@ export function FeaturedSiteCard({
 
       {/* Screenshot */}
       <div className="aspect-[16/9] w-full overflow-hidden bg-surface-2 sm:aspect-[21/9]">
-        {project.siteScreenshotUrl && !broken ? (
+        {!broken ? (
           <img
-            src={project.siteScreenshotUrl}
+            src={sitePreviewSrc("project", project.id, site.url)}
             alt=""
             onError={() => setBroken(true)}
             className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
