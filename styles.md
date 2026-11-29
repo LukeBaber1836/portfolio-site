@@ -162,6 +162,7 @@ Chart slots: `--color-chart-1 #d9b45f` (billable, gold), `--color-chart-2 #4b4b5
 
 ## 7. Data display
 
+- Loading skeletons (`ui/skeleton`) are a muted `white/6%` pulse, never gold.
 - Tables as §3. Stats: `StatStrip` cells with `AnimatedNumber`; colour a value only when it signals something (overdue = danger).
 - Charts: follow the `dataviz` skill. Single series = gold ramp; categorical = status palette (§6).
   Every chart ships an equivalent sr-only `<table>` (see `WeeklyHoursChart`).
@@ -169,6 +170,8 @@ Chart slots: `--color-chart-1 #d9b45f` (billable, gold), `--color-chart-2 #4b4b5
   `StatStrip` (delta hint, change coloured success/danger on counts only) + `TrafficChart` (hand-rolled like `WeeklyHoursChart`: `gold-bar` Visitors,
   neutral Pageviews, partial bucket at 50% opacity, 3 even y-ticks, <=8 x labels, sr-only table) + flat `AnalyticsPanel`s (`BreakdownList` rows with a
   `bg-white/[0.04]` inline bar, top 6 + "Show all"; `DeviceSplit` = neutral-ramp split bar + top browsers, no gold). `AnalyticsSummaryStrip` is the compact overview strip.
+  `WorldMapPanel` spans both columns under Countries: shapes projected on the server (`lib/analytics/world-map.ts`, world-atlas 110m, Equal Earth),
+  coloured on a 5-step log-scaled gold ramp, empty countries `white/6%`, hover/focus tooltip. Tiny states (e.g. Singapore) aren't drawn at 110m; they stay in the list.
   Pages stream `DashboardSection`/`SiteHealthSection` (`AnalyticsSections.tsx`) in `<Suspense>` with `AnalyticsSkeleton`: a cold PostHog fetch takes seconds.
   `SiteHealthPanel` = one bordered surface split by hairlines (verdict dot + vitals + Lighthouse + availability); status is always dot + label.
   Clients never see backend error text (`AnalyticsUnavailable`). Admin: `AnalyticsConnectionCard`/`Dialog` (project rail), run-check/refresh buttons.

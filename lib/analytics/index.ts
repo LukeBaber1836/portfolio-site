@@ -94,7 +94,7 @@ function errorMessage(err: unknown): string {
 }
 
 /** Bump when the cached dashboard/vitals shape changes so old entries are never served. */
-const CACHE_VERSION = "2";
+const CACHE_VERSION = "3";
 
 /**
  * Failures aren't stored in the data cache, so without this every page view during an outage,

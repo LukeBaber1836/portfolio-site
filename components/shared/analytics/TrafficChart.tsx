@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Info } from "lucide-react";
 
 import { SlidingTabs } from "@/components/shared/SlidingTabs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatCount, labelIndices, niceMax } from "@/lib/analytics/format";
 import type { SeriesPoint } from "@/lib/analytics/types";
 import { formatDate } from "@/lib/format";
@@ -35,7 +37,10 @@ export function TrafficChart({ series, bucket }: { series: SeriesPoint[]; bucket
   return (
     <figure className="rounded-lg border border-line bg-surface p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-white">{NAMES[metric]}</h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold text-white">{NAMES[metric]}</h3>
+          <MetricInfo />
+        </div>
         <SlidingTabs
           size="sm"
           value={metric}
@@ -145,5 +150,34 @@ export function TrafficChart({ series, bucket }: { series: SeriesPoint[]; bucket
         </tbody>
       </table>
     </figure>
+  );
+}
+
+/** "What's the difference?" note for the chart title: visitors vs pageviews. */
+function MetricInfo() {
+  return (
+    <TooltipProvider delayDuration={100}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label="Visitors vs pageviews"
+            className="inline-flex size-5 items-center justify-center rounded-md text-fg-3 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+          >
+            <Info className="size-3.5" aria-hidden />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" align="start" className="max-w-64 space-y-2.5 px-3 py-2.5">
+          <p>
+            <strong className="block font-semibold text-white">Visitor</strong>
+            <span className="text-fg-2">A person who came to the site. They count once, however many pages they open.</span>
+          </p>
+          <p>
+            <strong className="block font-semibold text-white">Page View</strong>
+            <span className="text-fg-2">Each time a page loads. One visitor opening three pages makes three page views.</span>
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

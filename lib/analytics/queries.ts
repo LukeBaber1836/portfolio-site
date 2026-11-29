@@ -72,7 +72,8 @@ export function breakdownsQuery(range: RangeKey): BuiltQuery {
     breakdownPart("referrer", "session.$entry_referring_domain", 12, n),
     breakdownPart("device", "properties.$device_type", 5, n),
     breakdownPart("browser", "properties.$browser", 6, n),
-    breakdownPart("country", "properties.$geoip_country_code", 10, n),
+    // Every country (not just the top 10): the world map colours all of them.
+    breakdownPart("country", "properties.$geoip_country_code", 250, n),
   ];
   return {
     name: "client-portal-breakdowns",

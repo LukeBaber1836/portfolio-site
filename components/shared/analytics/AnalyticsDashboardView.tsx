@@ -2,6 +2,7 @@ import { BreakdownList, AnalyticsPanel, SourcesPanel } from "@/components/shared
 import { DeltaHint } from "@/components/shared/analytics/DeltaHint";
 import { DeviceSplit } from "@/components/shared/analytics/DeviceSplit";
 import { TrafficChart } from "@/components/shared/analytics/TrafficChart";
+import { WorldMapPanel } from "@/components/shared/analytics/WorldMapPanel";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { SlidingTabs } from "@/components/shared/SlidingTabs";
 import { Stat, StatStrip } from "@/components/shared/StatStrip";
@@ -73,6 +74,9 @@ export function AnalyticsDashboardView({ data, rangeHrefs }: { data: AnalyticsDa
             <AnalyticsPanel title="Countries">
               <BreakdownList rows={data.countries} columnLabel="Country" />
             </AnalyticsPanel>
+            <div className="lg:col-span-2">
+              <WorldMapPanel countries={data.countries} />
+            </div>
           </div>
         </>
       )}
