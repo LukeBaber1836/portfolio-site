@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, FileText, FolderOpen, Image as ImageIcon, Pencil, Trash2, Video, X } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { deleteFileAction, listFolderFilesAction, listProjectFoldersAction, renameFileAction, type StorageFile } from "@/app/portal/_actions";
 import { Disclosure } from "@/components/shared/Disclosure";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { FieldSelect, FieldSelectItem } from "@/components/shared/FieldSelect";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -268,6 +269,8 @@ function FolderRow({ projectId, folder, revision }: { projectId: string; folder:
 
 export function ProjectFilesBrowser({ projects, uploaded }: { projects: UploadProject[]; uploaded?: UploadedSignal | null }) {
   const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   // Mirrors the dropbox's ?project= so both halves of the page stay on the same project.
   const projectId = projects.find((p) => p.id === params.get("project"))?.id ?? projects[0]?.id;
   const [folders, setFolders] = useState<string[] | null>(null);
@@ -315,7 +318,25 @@ export function ProjectFilesBrowser({ projects, uploaded }: { projects: UploadPr
     <section>
       <div className="mb-3 flex min-h-8 items-center gap-2">
         <h2 className="text-sm font-semibold text-white">Your files</h2>
-        {projects.length > 1 && projectName && <span className="truncate text-[13px] text-fg-3">{projectName}</span>}
+        {/* Completed projects can't take uploads, so the browser has its own picker to reach their files. */}
+        {projects.length > 1 && projectName && (
+          <FieldSelect
+            label="Show files for"
+            value={projectId}
+            onValueChange={(id) => {
+              const next = new URLSearchParams(params.toString());
+              next.set("project", id);
+              router.replace(`${pathname}?${next}`, { scroll: false });
+            }}
+            className="ml-auto h-8 w-auto min-w-44 text-[13px]"
+          >
+            {projects.map((p) => (
+              <FieldSelectItem key={p.id} value={p.id}>
+                {p.name}
+              </FieldSelectItem>
+            ))}
+          </FieldSelect>
+        )}
       </div>
       <div className="overflow-hidden rounded-lg border border-line bg-surface">
         {error ? (

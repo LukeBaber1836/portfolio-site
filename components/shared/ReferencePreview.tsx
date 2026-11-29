@@ -4,15 +4,15 @@ import { useState } from "react";
 import { Link2, StickyNote } from "lucide-react";
 
 import type { ProjectReference } from "@/lib/db/schema";
-import { hostOf } from "@/lib/references/preview";
+import { hostOf, sitePreviewSrc } from "@/lib/references/preview";
 
-/** The picture: stored screenshot when we have one, otherwise a favicon/host tile so the grid stays uniform. */
+/** The picture: a live screenshot for links, otherwise (or if it fails) a favicon/host tile so the grid stays uniform. */
 function Thumbnail({ reference }: { reference: ProjectReference }) {
   const [broken, setBroken] = useState(false);
-  if (reference.screenshotUrl && !broken) {
+  if (reference.kind === "link" && reference.url && !broken) {
     return (
       <img
-        src={reference.screenshotUrl}
+        src={sitePreviewSrc("reference", reference.id, reference.url)}
         alt=""
         loading="lazy"
         onError={() => setBroken(true)}

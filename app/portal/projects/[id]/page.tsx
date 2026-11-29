@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { requireClient } from "@/lib/auth/guards";
 import { portalProject } from "@/lib/dal/portal";
 import { formatDate, formatDateTime, formatHours } from "@/lib/format";
-import { featuredSiteOf, hostOf } from "@/lib/references/preview";
+import { featuredSiteOf, hostOf, sitePreviewSrc } from "@/lib/references/preview";
 import { PROJECT_STATUS, serviceLabel } from "@/lib/status";
 import { CLOSED_PROJECT_STATUSES } from "@/lib/upload/kinds";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
         <SiteHeroCard
           url={hero.url}
           label={hero.label}
-          screenshotUrl={project.siteScreenshotUrl}
+          screenshotUrl={sitePreviewSrc("project", project.id, hero.url)}
           reviewHref={(CLOSED_PROJECT_STATUSES as readonly string[]).includes(project.status) ? undefined : `/portal/projects/${project.id}/review`}
           awaitingReview={project.status === "review"}
         />
