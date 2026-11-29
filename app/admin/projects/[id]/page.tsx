@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ExternalLink, EyeOff, Trash2 } from "lucide-react";
 
 import { deleteUpdateAction } from "@/app/admin/_actions/projects";
+import { AnalyticsConnectionCard } from "@/components/admin/AnalyticsConnectionCard";
+import { AnalyticsSummaryLoader } from "@/components/admin/AnalyticsSummaryLoader";
 import { ClientSocialsList } from "@/components/admin/ClientSocialsCard";
 import { DomainsForm } from "@/components/admin/DomainsForm";
 import { MilestoneDialog } from "@/components/admin/MilestoneDialog";
@@ -13,13 +16,15 @@ import { ReferencesPanel } from "@/components/admin/ReferencesPanel";
 import { SiteFeedbackPanel } from "@/components/admin/SiteFeedbackPanel";
 import { TimeEntriesTable } from "@/components/admin/TimeEntriesTable";
 import { UpdateDialog } from "@/components/admin/UpdateDialog";
+import { AnalyticsSkeleton } from "@/components/shared/analytics/AnalyticsSkeleton";
 import { ActionButton } from "@/components/shared/ActionButton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Property, PropertyList, RailSection } from "@/components/shared/PropertyList";
-import { SectionHeader } from "@/components/shared/SectionHeader";
+import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
 import { statusBadgeFor } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { getConnectionSummary } from "@/lib/analytics";
 import { resolveRateCents } from "@/lib/billing";
 import { listClientOptions } from "@/lib/dal/admin/clients";
 import { getProject } from "@/lib/dal/admin/projects";
@@ -46,11 +51,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   if (!data) notFound();
   const { project, client, loggedSeconds, milestones, updates, references } = data;
 
-  const [entries, clients, settings, siteFeedback] = await Promise.all([
+  const [entries, clients, settings, siteFeedback, analytics] = await Promise.all([
     listEntries({ projectId: id, limit: 100 }),
     listClientOptions(),
     getSettings(),
     listSiteComments(id),
+    getConnectionSummary(id).catch(() => null),
   ]);
   const openFeedback = siteFeedback.filter((c) => c.status === "open").length;
   const hasSite = !!(project.productionUrl || project.devUrl);
@@ -122,6 +128,15 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               )}
             </div>
           </section>
+
+          {analytics && (
+            <section>
+              <SectionHeader title="Analytics" action={<SectionLink href={`/admin/projects/${id}/analytics`}>Open dashboard</SectionLink>} />
+              <Suspense fallback={<AnalyticsSkeleton compact />}>
+                <AnalyticsSummaryLoader projectId={id} />
+              </Suspense>
+            </section>
+          )}
 
           <section>
             <SectionHeader
@@ -213,6 +228,15 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
           <RailSection title="Domains">
             <DomainsForm key={project.updatedAt.toISOString()} projectId={id} productionUrl={project.productionUrl} devUrl={project.devUrl} featuredSite={project.featuredSite} />
+          </RailSection>
+
+          <RailSection title="Analytics">
+            <AnalyticsConnectionCard
+              key={analytics ? `${analytics.lastVerifiedAt}-${analytics.clientVisible}-${analytics.apiKeyHint}` : "none"}
+              projectId={id}
+              summary={analytics}
+              hasProductionUrl={!!project.productionUrl}
+            />
           </RailSection>
 
           <RailSection title="Milestones" action={<MilestoneDialog projectId={id} />}>

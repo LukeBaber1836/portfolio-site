@@ -393,6 +393,54 @@ export const auditLog = pgTable(
   (t) => [index("audit_log_entity_idx").on(t.entityType, t.entityId, t.createdAt)],
 );
 
+// PostHog connection for a project's website (one per project). The personal API key is stored
+// sealed (AES-256-GCM, see lib/analytics/secret.ts) and never leaves the server.
+export const siteAnalytics = pgTable("site_analytics", {
+  projectId: uuid("project_id")
+    .primaryKey()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  // App host, e.g. https://us.posthog.com (not the *.i.posthog.com ingestion host).
+  host: text("host").notNull(),
+  posthogProjectId: text("posthog_project_id").notNull(),
+  apiKeyCiphertext: text("api_key_ciphertext").notNull(),
+  // Display-only, e.g. "phx_…a1b2".
+  apiKeyHint: text("api_key_hint").notNull(),
+  // Whether the client may see the dashboard in their portal (also requires projects.client_visible).
+  clientVisible: boolean("client_visible").notNull().default(true),
+  lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  ...timestamps,
+});
+
+// History of PageSpeed Insights (mobile) + uptime + TLS checks. Kept when the connection is removed.
+export const siteHealthChecks = pgTable(
+  "site_health_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+    httpStatus: integer("http_status"),
+    responseMs: integer("response_ms"),
+    tlsExpiresAt: timestamp("tls_expires_at", { withTimezone: true }),
+    // Lighthouse category scores, 0-100.
+    performanceScore: integer("performance_score"),
+    accessibilityScore: integer("accessibility_score"),
+    bestPracticesScore: integer("best_practices_score"),
+    seoScore: integer("seo_score"),
+    labMetrics: jsonb("lab_metrics").$type<{
+      lcpMs: number | null;
+      fcpMs: number | null;
+      cls: number | null;
+      tbtMs: number | null;
+    }>(),
+    error: text("error"),
+  },
+  (t) => [index("site_health_checks_project_idx").on(t.projectId, t.checkedAt)],
+);
+
 export type Client = typeof clients.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Milestone = typeof milestones.$inferSelect;
@@ -411,3 +459,5 @@ export type RequestStatus = (typeof requestStatus.enumValues)[number];
 export type UploadKind = (typeof uploadKind.enumValues)[number];
 export type SiteComment = typeof siteComments.$inferSelect;
 export type SiteViewport = (typeof siteViewport.enumValues)[number];
+export type SiteAnalyticsRow = typeof siteAnalytics.$inferSelect;
+export type SiteHealthCheckRow = typeof siteHealthChecks.$inferSelect;

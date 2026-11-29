@@ -71,6 +71,13 @@
       "when": 1793475399481,
       "tag": "0009_client_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795977622035,
+      "tag": "0010_blue_mikhail_rasputin",
+      "breakpoints": true
     }
   ]
 }
