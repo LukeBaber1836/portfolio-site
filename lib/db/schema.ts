@@ -77,6 +77,9 @@ export const settings = pgTable(
     defaultTermsDays: integer("default_terms_days").notNull().default(15),
     timezone: text("timezone").notNull().default("America/Chicago"),
     longTimerAlertHours: integer("long_timer_alert_hours").notNull().default(8),
+    pagespeedKeyCiphertext: text("pagespeed_key_ciphertext"),
+    pagespeedKeyHint: text("pagespeed_key_hint"),
+    pagespeedKeyUpdatedAt: timestamp("pagespeed_key_updated_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [

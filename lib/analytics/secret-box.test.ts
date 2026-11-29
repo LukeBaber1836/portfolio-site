@@ -24,4 +24,16 @@ describe("secret box", () => {
     const sealed = box.seal("phx_secret");
     expect(() => createSecretBox("b".repeat(40)).open(sealed)).toThrow();
   });
+
+  it("keeps the default info as the PostHog one", () => {
+    const sealed = box.seal("phx_secret");
+    expect(createSecretBox("a".repeat(40), "posthog-api-key/v1").open(sealed)).toBe("phx_secret");
+  });
+
+  it("cannot open a value sealed under a different info", () => {
+    const psi = createSecretBox("a".repeat(40), "pagespeed-api-key/v1");
+    expect(() => box.open(psi.seal("AIza_key"))).toThrow();
+    expect(() => psi.open(box.seal("phx_secret"))).toThrow();
+    expect(psi.open(psi.seal("AIza_key"))).toBe("AIza_key");
+  });
 });

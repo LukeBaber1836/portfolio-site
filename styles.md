@@ -129,6 +129,7 @@ lightness steps and 1px hairlines, never shadows.** Claymorphism (`.clay*`, gold
     shadow root, so it can't use Tailwind; `review-toolbar/styles.css` hand-mirrors the tokens (clay shadow, gold
     gradient pins/buttons, `#1b1b1f` cards, JetBrains Mono). Keep it in sync when brand tokens change. Install
     snippet + checklist live in Admin → Settings → "Site review toolbar".
+- **Masked API-key row** (`admin/PageSpeedKeyForm`): bordered `surface` panel; name + purpose + `StatusBadge` (Saved / From environment / Not set / Re-enter key), then a `font-mono` hint (first 4 + last 4) and "Updated <ago>" with Replace (outline) and Remove (confirm, destructive). Keys are sealed server-side and never prefilled or sent to the client; the input is `type="password"` and clears after save.
 - **Tables:** the table is the page (bordered `surface` container, no extra card). 36px header (12px `fg-3`, sentence case), 44px rows, `line` dividers, no zebra, whole row clickable, row actions on hover, `tabular-nums`, right-aligned money.
 
 ---

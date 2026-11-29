@@ -4,10 +4,10 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:cr
 // Format: v1:<iv>:<tag>:<ciphertext>, each base64url.
 
 const SALT = "portfolio-site";
-const INFO = "posthog-api-key/v1";
+const DEFAULT_INFO = "posthog-api-key/v1";
 
-export function createSecretBox(secret: string) {
-  const key = Buffer.from(hkdfSync("sha256", secret, SALT, INFO, 32));
+export function createSecretBox(secret: string, info: string = DEFAULT_INFO) {
+  const key = Buffer.from(hkdfSync("sha256", secret, SALT, info, 32));
 
   return {
     seal(plaintext: string): string {

@@ -78,6 +78,13 @@
       "when": 1795977622035,
       "tag": "0010_blue_mikhail_rasputin",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795982853978,
+      "tag": "0011_real_victor_mancha",
+      "breakpoints": true
     }
   ]
 }
