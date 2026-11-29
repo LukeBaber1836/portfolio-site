@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AppShell, type NavGroup } from "@/components/app-shell/AppShell";
 import { ImpersonationBanner } from "@/components/portal/ImpersonationBanner";
 import { requireClient } from "@/lib/auth/guards";
+import { portalAnalyticsSites } from "@/lib/dal/portal-analytics";
 import { portalOpenInvoiceCount } from "@/lib/dal/portal";
 
 export const metadata: Metadata = { title: { default: "Client Portal · Luke Baber", template: "%s · Client Portal" } };
@@ -10,7 +11,11 @@ export const dynamic = "force-dynamic";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const { user, client, impersonatedBy } = await requireClient();
-  const openInvoices = await portalOpenInvoiceCount();
+  const [openInvoices, analyticsSites] = await Promise.all([
+    portalOpenInvoiceCount(),
+    // A failure here just hides the nav item.
+    portalAnalyticsSites().catch(() => []),
+  ]);
 
   // Settings lives in the avatar menu (AppShell footer) — not repeated here.
   const groups: NavGroup[] = [
@@ -19,6 +24,7 @@ export default async function PortalLayout({ children }: { children: React.React
       label: "Your work",
       items: [
         { title: "Projects", href: "/portal/projects", icon: "projects" },
+        ...(analyticsSites.length > 0 ? [{ title: "Analytics", href: "/portal/analytics", icon: "analytics" as const }] : []),
         { title: "Files", href: "/portal/files", icon: "files" },
         { title: "Requests", href: "/portal/requests", icon: "requests" },
       ],

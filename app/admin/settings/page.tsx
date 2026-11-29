@@ -15,7 +15,12 @@ export default async function SettingsPage() {
     { label: "Stripe", ok: true, detail: testMode ? "Test mode — no real charges" : "Live mode" },
     { label: "Stripe webhooks", ok: !!env.STRIPE_WEBHOOK_SECRET, detail: env.STRIPE_WEBHOOK_SECRET ? "Signing secret configured" : "Missing STRIPE_WEBHOOK_SECRET" },
     { label: "Email sender", ok: !env.RESEND_FROM.includes("resend.dev"), detail: env.RESEND_FROM },
-    { label: "Scheduled jobs", ok: !!env.CRON_SECRET, detail: env.CRON_SECRET ? "Reminders, timer alerts, weekly digests" : "Missing CRON_SECRET" },
+    { label: "Scheduled jobs", ok: !!env.CRON_SECRET, detail: env.CRON_SECRET ? "Reminders, timer alerts, weekly digests, site health" : "Missing CRON_SECRET" },
+    {
+      label: "PageSpeed Insights",
+      ok: !!env.PAGESPEED_API_KEY,
+      detail: env.PAGESPEED_API_KEY ? "Daily Lighthouse scores for client sites" : "Missing PAGESPEED_API_KEY — Lighthouse scores stay empty",
+    },
   ];
 
   return (

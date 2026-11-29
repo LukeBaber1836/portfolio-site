@@ -1,15 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { FeaturedSiteCard } from "@/components/portal/FeaturedSiteCard";
 import { ProjectCard } from "@/components/portal/ProjectCard";
+import { AnalyticsSkeleton } from "@/components/shared/analytics/AnalyticsSkeleton";
+import { AnalyticsSummaryStrip } from "@/components/shared/analytics/AnalyticsSummaryStrip";
 import { AttentionList, type AttentionItem } from "@/components/shared/AttentionList";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Property, PropertyList } from "@/components/shared/PropertyList";
 import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
+import { getSiteAnalytics } from "@/lib/analytics";
+import type { AnalyticsSite } from "@/lib/analytics/types";
 import { requireClient } from "@/lib/auth/guards";
 import { isOverdue } from "@/lib/billing";
 import { portalActivity, portalOverview } from "@/lib/dal/portal";
+import { portalAnalyticsSites } from "@/lib/dal/portal-analytics";
 import { formatDate, formatDuration, formatHours, formatMoney, formatRelative } from "@/lib/format";
 import { featuredSiteOf } from "@/lib/references/preview";
 
@@ -20,9 +26,26 @@ function greeting() {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
+/** 30-day traffic summary. Renders nothing when PostHog isn't ready, so errors never show on the overview. */
+async function WebsiteSection({ site }: { site: AnalyticsSite }) {
+  const result = await getSiteAnalytics(site.projectId, "30d").catch(() => null);
+  if (result?.status !== "ok") return null;
+  return (
+    <section className="mb-8">
+      <SectionHeader title="Your website" action={<SectionLink href="/portal/analytics">View analytics</SectionLink>} />
+      <AnalyticsSummaryStrip data={result.data} href={`/portal/analytics?site=${encodeURIComponent(site.projectId)}`} />
+    </section>
+  );
+}
+
 export default async function PortalOverview() {
   const { user } = await requireClient();
-  const [overview, activity] = await Promise.all([portalOverview(), portalActivity(8)]);
+  const [overview, activity, analyticsSites] = await Promise.all([
+    portalOverview(),
+    portalActivity(8),
+    portalAnalyticsSites().catch((): AnalyticsSite[] => []),
+  ]);
+  const analyticsSite = analyticsSites[0];
   const { client, projects, openInvoices, outstandingCents, hoursThisMonthSeconds, nextMilestone } = overview;
   const needsReview = projects.filter((p) => p.status === "review");
   // Hero: the most relevant project with a site (list is ordered review → in progress → planned → …).
@@ -69,6 +92,19 @@ export default async function PortalOverview() {
         <section className="mb-8">
           <FeaturedSiteCard project={hero.project} site={hero.site} />
         </section>
+      )}
+
+      {analyticsSite && (
+        <Suspense
+          fallback={
+            <section className="mb-8">
+              <SectionHeader title="Your website" />
+              <AnalyticsSkeleton compact />
+            </section>
+          }
+        >
+          <WebsiteSection site={analyticsSite} />
+        </Suspense>
       )}
 
       <section className="mb-8">

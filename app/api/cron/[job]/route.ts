@@ -1,11 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
 
 import { env } from "@/lib/env";
+import { runAllSiteHealthChecks } from "@/lib/site-health";
 import { runInvoiceReminders, runTimerAlerts, runWeeklySummaries } from "@/lib/services/jobs";
+
+// Site health checks run PageSpeed Insights (up to ~90s each, two at a time).
+export const maxDuration = 300;
 
 // Vercel Cron calls these with `Authorization: Bearer $CRON_SECRET` (see vercel.json).
 const JOBS = {
   "invoice-reminders": runInvoiceReminders,
+  "site-health": runAllSiteHealthChecks,
   "timer-alerts": runTimerAlerts,
   "weekly-summary": () => runWeeklySummaries(),
 } as const;

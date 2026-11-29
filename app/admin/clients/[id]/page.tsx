@@ -1,31 +1,37 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, ExternalLink } from "lucide-react";
 
 import { setClientStatusAction } from "@/app/admin/_actions/clients";
+import { AnalyticsSummaryLoader } from "@/components/admin/AnalyticsSummaryLoader";
 import { ClientForm } from "@/components/admin/ClientForm";
 import { ClientSocialsList } from "@/components/admin/ClientSocialsCard";
 import { ContactsPanel } from "@/components/admin/ContactsPanel";
 import { InvoicesTable } from "@/components/admin/InvoicesTable";
 import { ProjectsList } from "@/components/admin/ProjectsList";
 import { TimeEntriesTable } from "@/components/admin/TimeEntriesTable";
+import { AnalyticsSkeleton } from "@/components/shared/analytics/AnalyticsSkeleton";
 import { ActionButton } from "@/components/shared/ActionButton";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageTabs } from "@/components/shared/PageTabs";
 import { Property, PropertyList, RailSection } from "@/components/shared/PropertyList";
-import { SectionHeader } from "@/components/shared/SectionHeader";
+import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
 import { Stat, StatStrip } from "@/components/shared/StatStrip";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getClient, listClientMembers } from "@/lib/dal/admin/clients";
+import { listClientAnalyticsSites } from "@/lib/dal/admin/analytics";
 import { listInvoices } from "@/lib/dal/admin/invoices";
 import { listProjects } from "@/lib/dal/admin/projects";
 import { listEntries } from "@/lib/dal/admin/time";
 import { env } from "@/lib/env";
 import { formatMoney, formatRelative } from "@/lib/format";
+import { hostOf } from "@/lib/references/preview";
 import { getSettings } from "@/lib/services/settings";
 
-const TABS = ["overview", "projects", "time", "invoices", "contacts", "edit"] as const;
+const TABS = ["overview", "projects", "time", "invoices", "contacts", "analytics", "edit"] as const;
 type Tab = (typeof TABS)[number];
 
 const panel = "overflow-hidden rounded-lg border border-line bg-surface";
@@ -51,12 +57,13 @@ export default async function ClientDetailPage({
   const client = await getClient(id);
   if (!client) notFound();
 
-  const [projects, invoices, entries, members, settings] = await Promise.all([
+  const [projects, invoices, entries, members, settings, analyticsSites] = await Promise.all([
     listProjects({ clientId: id }),
     listInvoices({ clientId: id }),
     listEntries({ clientId: id, limit: 200 }),
     listClientMembers(id),
     getSettings(),
+    listClientAnalyticsSites(id).catch(() => []),
   ]);
 
   const unbilled = entries.filter((e) => e.entry.billable && !e.entry.invoiceId);
@@ -117,6 +124,7 @@ export default async function ClientDetailPage({
           { value: "time", label: "Time", href: href("time") },
           { value: "invoices", label: "Invoices", href: href("invoices"), count: invoices.length },
           { value: "contacts", label: "Contacts", href: href("contacts"), count: members.length },
+          { value: "analytics", label: "Analytics", href: href("analytics"), count: analyticsSites.length },
           { value: "edit", label: "Edit", href: href("edit") },
         ]}
       />
@@ -264,6 +272,33 @@ export default async function ClientDetailPage({
             }))}
           />
         </section>
+      )}
+
+      {tab === "analytics" && (
+        <div className="space-y-8">
+          {analyticsSites.length === 0 ? (
+            <div className={panel}>
+              <EmptyState title="No sites connected" description="Connect PostHog from a project's page." />
+            </div>
+          ) : (
+            analyticsSites.map((site) => (
+              <section key={site.projectId}>
+                <SectionHeader
+                  title={site.url ? `${site.projectName} · ${hostOf(site.url) ?? site.url}` : site.projectName}
+                  action={
+                    <>
+                      {!site.clientVisible && <span className="text-xs text-fg-3">Hidden from client</span>}
+                      <SectionLink href={`/admin/projects/${site.projectId}/analytics`}>Open dashboard</SectionLink>
+                    </>
+                  }
+                />
+                <Suspense fallback={<AnalyticsSkeleton compact />}>
+                  <AnalyticsSummaryLoader projectId={site.projectId} />
+                </Suspense>
+              </section>
+            ))
+          )}
+        </div>
       )}
 
       {tab === "edit" && (

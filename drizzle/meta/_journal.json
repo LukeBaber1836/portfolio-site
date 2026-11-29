@@ -71,6 +71,27 @@
       "when": 1793475399481,
       "tag": "0009_client_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795977622035,
+      "tag": "0010_blue_mikhail_rasputin",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795982853978,
+      "tag": "0011_real_victor_mancha",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795983884343,
+      "tag": "0012_worthless_northstar",
+      "breakpoints": true
     }
   ]
 }

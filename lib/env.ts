@@ -16,6 +16,8 @@ const schema = z.object({
   STORAGE_URL: z.string().url().default("https://storage.lukebaber.com"),
   // FileBrowser `portal-service` API token. Optional: portal uploads are disabled without it.
   FILEBROWSER_API_TOKEN: z.string().min(1).optional(),
+  // Google PageSpeed Insights key for site health checks. Optional: unauthenticated calls work but hit a small shared quota.
+  PAGESPEED_API_KEY: z.string().min(1).optional(),
   FILEBROWSER_SOURCE: z.string().min(1).default("srv"),
 });
 

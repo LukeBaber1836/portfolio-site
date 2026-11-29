@@ -165,6 +165,13 @@ Chart slots: `--color-chart-1 #d9b45f` (billable, gold), `--color-chart-2 #4b4b5
 - Tables as §3. Stats: `StatStrip` cells with `AnimatedNumber`; colour a value only when it signals something (overdue = danger).
 - Charts: follow the `dataviz` skill. Single series = gold ramp; categorical = status palette (§6).
   Every chart ships an equivalent sr-only `<table>` (see `WeeklyHoursChart`).
+- **Analytics** (`components/shared/analytics/`, helpers in `lib/analytics/format.ts`): `AnalyticsDashboardView` = range `SlidingTabs` (href items) +
+  `StatStrip` (delta hint, change coloured success/danger on counts only) + `TrafficChart` (hand-rolled like `WeeklyHoursChart`: `gold-bar` Visitors,
+  neutral Pageviews, partial bucket at 50% opacity, 3 even y-ticks, <=8 x labels, sr-only table) + flat `AnalyticsPanel`s (`BreakdownList` rows with a
+  `bg-white/[0.04]` inline bar, top 6 + "Show all"; `DeviceSplit` = neutral-ramp split bar + top browsers, no gold). `AnalyticsSummaryStrip` is the compact overview strip.
+  Pages stream `DashboardSection`/`SiteHealthSection` (`AnalyticsSections.tsx`) in `<Suspense>` with `AnalyticsSkeleton`: a cold PostHog fetch takes seconds.
+  `SiteHealthPanel` = one bordered surface split by hairlines (verdict dot + vitals + Lighthouse + availability); status is always dot + label.
+  Clients never see backend error text (`AnalyticsUnavailable`). Admin: `AnalyticsConnectionCard`/`Dialog` (project rail), run-check/refresh buttons.
 - Money: `formatMoney` (cents → `$x.xx`), hours: `formatHours`/`formatDuration`, dates in `America/Chicago` (`lib/format.ts`).
 
 ## 8. Motion (app)

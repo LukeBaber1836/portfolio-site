@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Briefcase,
+  ChartColumn,
   CircleHelp,
   Clock,
   FileText,
@@ -67,6 +68,7 @@ const ICONS = {
   briefcase: Briefcase,
   docs: FileText,
   site: Globe,
+  analytics: ChartColumn,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
