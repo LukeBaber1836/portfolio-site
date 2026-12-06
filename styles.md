@@ -139,7 +139,7 @@ same system (see §4). Only `.clay` survives, for `ui/link-preview`.
 - Same flat tokens as §2: `surface` panels, `line` hairlines, `rounded-xl` max, no shadows/glows. `<GoldLight />` is mounted in the site layout.
 - Gold: primary CTAs `Button` default (brushed); secondary `outlineGold`; one display phrase per view may use `gold-text`
   (brushed metal clipped to glyphs, sheen follows the pointer via GoldLight): the home name, the Services headline. Photo ring = flat brushed-gold SVG gradient stroke, no glow filter.
-- Building blocks: `SectionIntro` (gold-dot label + title + lede), `Reveal` (in-view fade-up), `FinalCTA`, `SiteFooter`, `CopyEmailButton`, `site-grid` hero backdrop. Project data lives in `components/site/projects.tsx`.
+- Building blocks: `SectionIntro` (gold-dot label + title + lede), `Reveal` (in-view fade-up), `FinalCTA`, `CopyEmailButton`, `site-grid` hero backdrop. Project data lives in `components/site/projects.tsx`.
 - Homepage layout is the user's (hero + photo + stats + GitHub background); change styling there, not structure.
 - Copy: short and direct. Focus is websites + automation; other services are a secondary row.
 - Motion: route change `template.tsx` 250ms slide+blur (page tokens). Stagger patterns: Socials, GitHub grid.
