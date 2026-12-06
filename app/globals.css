@@ -157,30 +157,6 @@
   ::before {
     border-color: var(--color-border);
   }
-
-  .h1 {
-    @apply text-[48px] xl:text-[80px] leading-[1.1] font-semibold;
-  }
-
-  .h2 {
-    @apply text-[36px] xl:text-[48px] leading-[1.1] font-semibold;
-  }
-
-  .h3 {
-    @apply text-[20px] xl:text-[24px] leading-[1.1] font-semibold;
-  }
-
-  .text-outline {
-    -webkit-text-stroke: 1px #f3d076;
-  }
-
-  .text-outline-white {
-    -webkit-text-stroke: 1px #ffffff;
-  }
-
-  .text-outline-hover {
-    -webkit-text-stroke: 1px #f3d076;
-  }
 }
 
 @layer utilities {
@@ -210,52 +186,6 @@
       -4px -4px 12px rgba(255, 255, 255, 0.04),
       inset 1px 1px 2px rgba(255, 255, 255, 0.07),
       inset -2px -2px 6px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Same puffy elevation as .clay, plus a gold glow layer that fades in/out on
-     hover instead of snapping in (the glow shadow is always present at 0 alpha
-     so the transition has something to interpolate from). No transition is
-     declared here on purpose: every element using this class already carries
-     Tailwind's transition-all, and a second `transition` shorthand here would
-     clobber transition-property to "box-shadow" only, freezing transform/color
-     transitions (e.g. hover rotate) so they snap instead of animating. */
-  .clay-glow {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4),
-      0 0 0 0 rgba(243, 208, 118, 0);
-  }
-
-  .clay-glow:hover {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4),
-      0 0 24px 6px rgba(243, 208, 118, 0.45);
-  }
-
-  /* No elevation at rest (icon-only) — the puffy shadow appears only on
-     hover. Same no-transition-declared reasoning as .clay-glow above. */
-  .clay-hover:hover {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Sunken well, carved into a parent .clay card rather than sitting on top of
-     it — no outer shadow (that would read as raised), just a dominant dark
-     inset on the top/left wall and a faint rim light on the bottom/right.
-     Pair with a darker fill (bg-background/60) so it reads as recessed, not
-     just "a card inside a card". */
-  .clay-recessed {
-    box-shadow:
-      inset 3px 3px 8px rgba(0, 0, 0, 0.5),
-      inset -1px -1px 2px rgba(255, 255, 255, 0.04);
   }
 
   /* Keep v3-style container behavior with custom breakpoints only. */
@@ -442,4 +372,34 @@
   background-repeat: no-repeat, repeat, no-repeat;
   background-blend-mode: normal, multiply, normal;
   box-shadow: inset 0 1px 0 rgb(255 250 225 / 0.5);
+}
+
+/* Brushed gold for a word or two of display type (marketing headlines). Same metal ramp as
+   gold-brushed, clipped to the glyphs; GoldLight drives --gx so the bright band slides
+   across the letters as the pointer moves. Use on one phrase per view, never body copy. */
+@utility gold-text {
+  background-image: linear-gradient(
+    100deg,
+    #b88f3f 0%,
+    #d8b056 18%,
+    #f3d076 38%,
+    #fff0c4 50%,
+    #f0cc72 62%,
+    #d8b056 82%,
+    #b88f3f 100%
+  );
+  background-size: 260% 100%;
+  background-position: calc(50% - var(--gx, -0.35) * 45%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Marketing hero backdrop: a hairline grid that fades out from the top. Flat, no glow. */
+@utility site-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
 }

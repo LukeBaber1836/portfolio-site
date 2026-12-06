@@ -8,7 +8,6 @@ import {
   FaReact,
   FaFigma,
   FaNodeJs,
-  FaDotCircle,
   FaStripe,
   FaJava,
   FaAws,
@@ -31,42 +30,12 @@ import {
   SiArduino,
 } from "react-icons/si";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import Image from "next/image";
+import { FiDownload } from "react-icons/fi";
 
-const about = {
-  title: "About Me",
-  description:
-    "I am a software engineer with a passion for building web applications. I have experience in front-end and back-end development, and I am always eager to learn new technologies and improve my skills.",
-  info: [
-    {
-      fieldName: "Name",
-      fieldValue: "Luke Baber",
-    },
-    {
-      fieldName: "Phone",
-      fieldValue: "(903)-253-7363",
-    },
-    {
-      fieldName: "Experience",
-      fieldValue: "3+ years",
-    },
-    {
-      fieldName: "Email",
-      fieldValue: "luke.baber1@gmail.com",
-    },
-    {
-      fieldName: "Freelance",
-      fieldValue: "Available",
-    },
-  ],
-};
+import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/site/Reveal";
+import { CONTACT } from "@/components/site/contact-info";
 
 const experience = {
   icon: "/assets/resume/badge.svg",
@@ -129,262 +98,182 @@ const skills = {
     {
       icon: <SiPython />,
       name: "Python",
-      color: "group-hover:text-yellow-300",
     },
     {
       icon: <FaReact />,
       name: "ReactJS",
-      color: "group-hover:text-sky-500",
     },
     {
       icon: <SiTailwindcss />,
       name: "Tailwind CSS",
-      color: "group-hover:text-teal-500",
     },
     {
       icon: <FaHtml5 />,
       name: "HTML",
-      color: "group-hover:text-red-500",
     },
     {
       icon: <FaCss3 />,
       name: "CSS",
-      color: "group-hover:text-blue-500",
     },
     {
       icon: <SiTypescript />,
       name: "TypeScript",
-      color: "group-hover:text-blue-500",
     },
     {
       icon: <SiNextdotjs />,
       name: "NextJS",
-      color:
-        "border border-transparent group-hover:text-black group-hover:bg-white rounded-full",
     },
     {
       icon: <FaNodeJs />,
       name: "NodeJS",
-      color: "group-hover:text-green-500",
     },
     {
       icon: <FaJs />,
       name: "JavaScript",
-      color: "group-hover:text-yellow-400",
     },
     {
       icon: <SiPostgresql />,
       name: "PostgreSQL",
-      color: "group-hover:text-blue-300",
     },
     {
       icon: <SiTerraform />,
       name: "Terraform",
-      color: "group-hover:text-purple-600",
     },
     {
       icon: <SiShadcnui />,
       name: "shadcn/ui",
-      color: "",
     },
     {
       icon: <SiBootstrap />,
       name: "Bootstrap",
-      color: "group-hover:text-purple-600",
     },
     {
       icon: <SiGithub />,
       name: "GitHub",
-      color: "group-hover:text-purple-500",
     },
     {
       icon: <SiGit />,
       name: "Git",
-      color: "group-hover:text-orange-600",
     },
     {
       icon: <FaFigma />,
       name: "Figma",
-      color: "group-hover:text-red-500",
     },
     {
       icon: <FaJava />,
       name: "Java",
-      color: "group-hover:text-orange-500",
     },
     {
       icon: <SiCplusplus />,
       name: "C++",
-      color: "group-hover:text-blue-500",
     },
     {
       icon: <FaStripe />,
       name: "Stripe API",
-      color: "group-hover:text-purple-400",
     },
     {
       icon: <SiOllama />,
       name: "Ollama",
-      color: "",
     },
     {
       icon: <SiGithubcopilot />,
       name: "GitHub Copilot",
-      color: "group-hover:text-purple-500",
     },
     {
       icon: <FaAws />,
       name: "Amazon Web Services",
-      color: "group-hover:text-yellow-500",
     },
     {
       icon: <SiVercel />,
       name: "Vercel",
-      color: "",
     },
     {
       icon: <SiArduino />,
       name: "Arduino",
-      color: "group-hover:text-teal-400",
     },
   ],
 };
 
+function Section({ title, children, delay = 0 }: { title: string; children: React.ReactNode; delay?: number }) {
+  return (
+    <Reveal delay={delay} as="section" className="border-t border-line pt-6">
+      <h2 className="text-sm text-fg-2">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </Reveal>
+  );
+}
+
 const Resume = () => {
   return (
-    <div className="min-h-[80hv] flex items-center justify-center py-12 xl-py-0 text-yellow">
-      <div className="container mx-auto p-10 rounded-2xl">
-        <Tabs
-          defaultValue="experience"
-          className="flex flex-col xl:flex-row gap-[60px]"
-        >
-          <TabsList className="flex flex-col w-full max-w-[380px] mx-auto xl:mx-0 gap-6">
-            <TabsTrigger value="experience">Experience</TabsTrigger>
-            <TabsTrigger value="education">Education</TabsTrigger>
-            <TabsTrigger value="skills">Skills</TabsTrigger>
-            <TabsTrigger value="about">About Me</TabsTrigger>
-          </TabsList>
+    <div className="container mx-auto grid gap-12 pt-14 pb-20 lg:grid-cols-[300px_1fr] xl:gap-20 xl:pt-20 xl:pb-28">
+      <Reveal className="lg:sticky lg:top-10 lg:self-start">
+        <div className="relative size-24 overflow-hidden rounded-xl border border-line bg-surface">
+          <Image src="/images/headshot.png" alt="Luke Baber" fill sizes="96px" className="object-cover object-top grayscale" />
+        </div>
+        <h1 className="mt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white">Luke Baber</h1>
+        <p className="mt-2 text-sm leading-6 text-fg-2">Engineer. Websites and automation.</p>
+        <dl className="mt-6 flex flex-col gap-2 text-sm">
+          {[
+            ["Location", CONTACT.location],
+            ["Email", CONTACT.email],
+            ["Freelance", "Available"],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
+              <dt className="text-fg-3">{k}</dt>
+              <dd className="truncate text-white/90">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <Button asChild size="xl" className="mt-8 w-full">
+          <a href="/files/resume_lukebaber_2025.pdf" download target="_blank">
+            Download CV
+            <FiDownload />
+          </a>
+        </Button>
+      </Reveal>
 
-          {/* Content */}
-          <div>
-            {/* Experience */}
-            <TabsContent value="experience" className="w-full">
-              <div className="flex flex-col gap-[30px] text-center xl:text-left">
-                <h3 className="text-4xl font-bold">{experience.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {experience.description}
-                </p>
-                <ScrollArea className="h-[400px]">
-                  <ul className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
-                    {experience.items.map((item, index) => {
-                      return (
-                        <li
-                          key={index}
-                          className="h-[184px] py-6 px-10 rounded-xl flex flex-col justify-center items-center lg:items-start gap-1"
-                        >
-                          <span>{item.duration}</span>
-                          <h3 className="text-xl max-w-[260px] min-h-[60px] text-center lg:text-left">
-                            {item.position}
-                          </h3>
-                          <div className="flex flex-row items-center">
-                            <FaDotCircle className="text-accent text-sm mr-[5px]" />
-                            <p className="text-white/60">{item.company}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* Education */}
-            <TabsContent value="education" className="w-full">
-              <div className="flex flex-col gap-[30px] text-center xl:text-left">
-                <h3 className="text-4xl font-bold">{education.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {education.description}
-                </p>
-                <ScrollArea className="h-[400px]">
-                  <ul className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
-                    {education.items.map((item, index) => {
-                      return (
-                        <li
-                          key={index}
-                          className="bg-[#232329] h-[184px] py-6 px-10 rounded-xl flex flex-col justify-center items-center lg:items-start gap-1"
-                        >
-                          <span>{item.duration}</span>
-                          <h3 className="text-xl max-w-[260px] min-h-[60px] text-center lg:text-left">
-                            {item.degree}
-                          </h3>
-                          <div>
-                            <span className="w-[6px] h-[6px] rounded-full bg-accent"></span>
-                            <p className="text-white/60">{item.institution}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* Skills */}
-            <TabsContent value="skills" className="w-full h-full">
-              <div className="flex flex-col gap-[30px">
-                <div className="flex flex-col gap-[30px] text-center xl:text-left mb-5">
-                  <h3 className="text-4xl font-bold">{skills.title}</h3>
-                  <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                    {skills.description}
-                  </p>
+      <div className="flex flex-col gap-12">
+        <Section title="Experience">
+          <ol className="flex flex-col">
+            {experience.items.map((item) => (
+              <li key={item.company} className="grid gap-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1fr_auto] sm:gap-6">
+                <div>
+                  <p className="text-[15px] font-medium text-white">{item.position}</p>
+                  <p className="text-sm text-fg-2">{item.company}</p>
                 </div>
-                <ScrollArea className="relative h-[400px] px-3">
-                  <div className="absolute bottom-0 w-full h-[20px] z- bg-gradient-to-b from-transparent to-background" />
-                  <div className="absolute top-0 w-full h-[20px] z-50 bg-gradient-to-t from-transparent to-background" />
-                  <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:gap-[30px]">
-                    {skills.items.map((skill, index) => {
-                      return (
-                        <li key={index} className="flex items-center gap-2">
-                          <TooltipProvider delayDuration={100}>
-                            <Tooltip>
-                              <TooltipTrigger className="w-full mt-3 h-[125px] rounded-xl flex justify-center items-center group aspect-square">
-                                <div
-                                  className={`text-6xl ${skill.color} transition-all duration-300`}
-                                >
-                                  {skill.icon}
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="capitalize z-50">{skill.name}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* About */}
-            <TabsContent value="about" className="w-full text-center">
-              <div className="flex flex-col gap-[30px]">
-                <h3 className="text-4xl font-bold">{about.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {about.description}
-                </p>
-                <ul className="grid grid-cols-1 xl:grid-cols-2 gap-y-6 max-w-[620px] mx-auto xl:mx-0">
-                  {about.info.map((item, index) => {
-                    return (
-                      <li key={index} className="flex flex-row gap-2">
-                        <span className="text-white/60">{item.fieldName}:</span>
-                        <span className="text-xl">{item.fieldValue}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </TabsContent>
-          </div>
-        </Tabs>
+                <p className="text-sm tabular-nums text-fg-3 sm:text-right">{item.duration}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title="Education" delay={0.05}>
+          <ol className="flex flex-col">
+            {education.items.map((item) => (
+              <li key={item.institution} className="grid gap-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1fr_auto] sm:gap-6">
+                <div>
+                  <p className="text-[15px] font-medium text-white">{item.degree}</p>
+                  <p className="text-sm text-fg-2">{item.institution}</p>
+                </div>
+                <p className="text-sm tabular-nums text-fg-3 sm:text-right">{item.duration}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title="Skills" delay={0.1}>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+            {skills.items.map((skill) => (
+              <li
+                key={skill.name}
+                className="group flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-fg-2 transition-colors hover:border-line-strong hover:text-white"
+              >
+                <span className="text-base text-fg-3 transition-colors group-hover:text-accent">{skill.icon}</span>
+                <span className="truncate">{skill.name}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
       </div>
     </div>
   );

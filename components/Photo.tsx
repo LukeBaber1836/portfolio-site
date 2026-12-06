@@ -33,9 +33,8 @@ const Photo = () => {
         >
           <Image
             src="/images/headshot.png"
-            priority
+            preload
             sizes="(max-width: 768px) 298px, 500px"
-            quality={100}
             fill={true}
             alt="Luke Baber headshot"
             className="object-contain rounded-full"
@@ -51,20 +50,21 @@ const Photo = () => {
           overflow="visible"
         >
           <defs>
-            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="5" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+            {/* Brushed-gold ramp (same stops as gold-brushed), no glow: flat metal ring. */}
+            <linearGradient id="photo-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#cfa64e" />
+              <stop offset="30%" stopColor="#f3d076" />
+              <stop offset="50%" stopColor="#fff0c4" />
+              <stop offset="70%" stopColor="#f0cc72" />
+              <stop offset="100%" stopColor="#c39a45" />
+            </linearGradient>
           </defs>
           <motion.circle
             cx="253"
             cy="253"
             r="250"
-            stroke="#f6df9e"
-            strokeWidth="4"
+            stroke="url(#photo-gold)"
+            strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
             initial={{ strokeDasharray: "24 10 0 0" }}
@@ -78,7 +78,6 @@ const Photo = () => {
               repeatType: "reverse",
               ease: "easeInOut",
             }}
-            style={{ filter: "url(#glow)" }}
           />
         </motion.svg>
       </motion.div>

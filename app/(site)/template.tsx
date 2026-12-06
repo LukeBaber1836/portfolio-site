@@ -1,30 +1,17 @@
-'use client';
+"use client";
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { motion, useReducedMotion } from "framer-motion";
 
-
-interface LayoutProps {
-    children: ReactNode;
+// Route enter for the marketing pages ("page side-by-side" tokens: 250ms, 8px, 3px blur).
+export default function SiteTemplate({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(3px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
 }
-
-const Layout = ({ children }: LayoutProps) => {
-    const pathname = usePathname();
-    return (
-        <AnimatePresence mode="wait">
-            <motion.div
-                key={pathname}
-                initial= {{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{duration: 0.75, ease: 'easeInOut'}}
-            >
-                {children}
-                
-            </motion.div>
-        </AnimatePresence>
-    );
-};
-
-export default Layout;
