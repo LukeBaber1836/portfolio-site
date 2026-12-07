@@ -23,7 +23,7 @@ const Socials = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.2, duration: 0.5, ease: "easeInOut" }}
         >
-          <Button asChild variant="outlineGold" size="icon" className={cn("size-11", iconStyles)}>
+          <Button asChild variant="outlineGold" size="icon" className={cn("size-11 rounded-full", iconStyles)}>
             <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
               <Icon />
             </a>
