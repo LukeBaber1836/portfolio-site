@@ -467,7 +467,7 @@
     z-index: 1;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: max(1.25px, 0.018em) #fff;
+    -webkit-text-stroke: max(0.625px, 0.009em) #fff;
     --glint: radial-gradient(
       circle max(200px, 3.2em) at var(--spot-x) var(--spot-y),
       #000 0%,
