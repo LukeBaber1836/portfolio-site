@@ -1,42 +1,6 @@
 "use client";
 
 import React from "react";
-import {
-  FaHtml5,
-  FaCss3,
-  FaJs,
-  FaReact,
-  FaFigma,
-  FaNodeJs,
-  FaStripe,
-  FaJava,
-  FaAws,
-} from "react-icons/fa";
-import {
-  SiTailwindcss,
-  SiNextdotjs,
-  SiTypescript,
-  SiGithub,
-  SiPython,
-  SiGit,
-  SiOllama,
-  SiGithubcopilot,
-  SiCplusplus,
-  SiPostgresql,
-  SiTerraform,
-  SiShadcnui,
-  SiBootstrap,
-  SiVercel,
-  SiArduino,
-  SiFastapi,
-  SiGithubactions,
-  SiNeon,
-  SiPosthog,
-  SiResend,
-  SiClaude,
-} from "react-icons/si";
-import { TbBrandFramerMotion } from "react-icons/tb";
-import { Workflow } from "lucide-react";
 
 import Image from "next/image";
 import { FiDownload } from "react-icons/fi";
@@ -114,135 +78,40 @@ const skills = {
   title: "My Skills",
   description:
     "I have a diverse set of skills that I have acquired through my education, continual learning, and work experience.",
+  // Brand logos in public/images/skills (Devicon / Simple Icons / the brand's own mark).
   items: [
-    {
-      icon: <SiPython />,
-      name: "Python",
-    },
-    {
-      icon: <SiFastapi />,
-      name: "FastAPI",
-    },
-    {
-      icon: <FaReact />,
-      name: "ReactJS",
-    },
-    {
-      icon: <SiTailwindcss />,
-      name: "Tailwind CSS",
-    },
-    {
-      icon: <TbBrandFramerMotion />,
-      name: "Framer Motion",
-    },
-    {
-      icon: <FaHtml5 />,
-      name: "HTML",
-    },
-    {
-      icon: <FaCss3 />,
-      name: "CSS",
-    },
-    {
-      icon: <SiTypescript />,
-      name: "TypeScript",
-    },
-    {
-      icon: <SiNextdotjs />,
-      name: "NextJS",
-    },
-    {
-      icon: <FaNodeJs />,
-      name: "NodeJS",
-    },
-    {
-      icon: <FaJs />,
-      name: "JavaScript",
-    },
-    {
-      icon: <SiPostgresql />,
-      name: "PostgreSQL",
-    },
-    {
-      icon: <SiNeon />,
-      name: "Neon",
-    },
-    {
-      icon: <SiTerraform />,
-      name: "Terraform",
-    },
-    {
-      icon: <SiShadcnui />,
-      name: "shadcn/ui",
-    },
-    {
-      icon: <SiBootstrap />,
-      name: "Bootstrap",
-    },
-    {
-      icon: <SiGithub />,
-      name: "GitHub",
-    },
-    {
-      icon: <SiGit />,
-      name: "Git",
-    },
-    {
-      icon: <SiGithubactions />,
-      name: "GitHub Actions",
-    },
-    {
-      icon: <FaFigma />,
-      name: "Figma",
-    },
-    {
-      icon: <FaJava />,
-      name: "Java",
-    },
-    {
-      icon: <SiCplusplus />,
-      name: "C++",
-    },
-    {
-      icon: <FaStripe />,
-      name: "Stripe API",
-    },
-    {
-      icon: <SiPosthog />,
-      name: "PostHog",
-    },
-    {
-      icon: <SiResend />,
-      name: "Resend",
-    },
-    {
-      icon: <Workflow size="1em" />,
-      name: "n8n",
-    },
-    {
-      icon: <SiOllama />,
-      name: "Ollama",
-    },
-    {
-      icon: <SiGithubcopilot />,
-      name: "GitHub Copilot",
-    },
-    {
-      icon: <SiClaude />,
-      name: "Claude Code",
-    },
-    {
-      icon: <FaAws />,
-      name: "Amazon Web Services",
-    },
-    {
-      icon: <SiVercel />,
-      name: "Vercel",
-    },
-    {
-      icon: <SiArduino />,
-      name: "Arduino",
-    },
+    { name: "Python", logo: "/images/skills/python.svg" },
+    { name: "FastAPI", logo: "/images/skills/fastapi.svg" },
+    { name: "ReactJS", logo: "/images/skills/react.svg" },
+    { name: "Tailwind CSS", logo: "/images/skills/tailwind.svg" },
+    { name: "Framer Motion", logo: "/images/skills/framer-motion.svg" },
+    { name: "HTML", logo: "/images/skills/html.svg" },
+    { name: "CSS", logo: "/images/skills/css.svg" },
+    { name: "TypeScript", logo: "/images/skills/typescript.svg" },
+    { name: "NextJS", logo: "/images/skills/nextjs.svg" },
+    { name: "NodeJS", logo: "/images/skills/nodejs.svg" },
+    { name: "JavaScript", logo: "/images/skills/javascript.svg" },
+    { name: "PostgreSQL", logo: "/images/skills/postgresql.svg" },
+    { name: "Neon", logo: "/images/skills/neon.svg" },
+    { name: "Terraform", logo: "/images/skills/terraform.svg" },
+    { name: "shadcn/ui", logo: "/images/skills/shadcn.svg" },
+    { name: "Bootstrap", logo: "/images/skills/bootstrap.svg" },
+    { name: "GitHub", logo: "/images/skills/github.svg" },
+    { name: "Git", logo: "/images/skills/git.svg" },
+    { name: "GitHub Actions", logo: "/images/skills/github-actions.svg" },
+    { name: "Figma", logo: "/images/skills/figma.svg" },
+    { name: "Java", logo: "/images/skills/java.svg" },
+    { name: "C++", logo: "/images/skills/cplusplus.svg" },
+    { name: "Stripe API", logo: "/images/skills/stripe.svg" },
+    { name: "PostHog", logo: "/images/skills/posthog.svg" },
+    { name: "Resend", logo: "/images/skills/resend.svg" },
+    { name: "n8n", logo: "/images/skills/n8n.svg" },
+    { name: "Ollama", logo: "/images/skills/ollama.svg" },
+    { name: "GitHub Copilot", logo: "/images/skills/copilot.svg" },
+    { name: "Claude Code", logo: "/images/skills/claude.svg" },
+    { name: "AWS", logo: "/images/skills/aws.svg" },
+    { name: "Vercel", logo: "/images/skills/vercel.svg" },
+    { name: "Arduino", logo: "/images/skills/arduino.svg" },
   ],
 };
 
@@ -361,9 +230,16 @@ const Resume = () => {
             {skills.items.map((skill) => (
               <li
                 key={skill.name}
-                className="group flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-fg-2 transition-colors hover:border-line-strong hover:text-white"
+                className="group flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-3 text-[13px] text-fg-2 sm:px-3.5 sm:py-3.5 sm:text-[15px] lg:text-sm xl:text-[15px] transition-colors hover:border-line-strong hover:text-white"
               >
-                <span className="text-base text-fg-3 transition-colors group-hover:text-accent">{skill.icon}</span>
+                {/* Grayscale at rest, the brand's own colours on hover. */}
+                <img
+                  src={skill.logo}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-5 shrink-0 object-contain opacity-60 sm:size-6 grayscale transition-[filter,opacity] duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+                />
                 <span className="truncate">{skill.name}</span>
               </li>
             ))}
