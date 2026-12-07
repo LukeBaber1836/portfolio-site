@@ -43,7 +43,7 @@ export function DeviceShowcase({
       <div aria-hidden className="site-grid absolute inset-0 -z-10 opacity-60" />
 
       {/* desktop browser; runs off the bottom edge */}
-      <div className="absolute top-[9%] left-[6%] w-[82%] overflow-hidden rounded-lg border border-white/10 bg-[#0e0e10] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+      <div className="absolute top-[6%] left-[4%] w-[88%] overflow-hidden rounded-lg border border-white/10 bg-[#0e0e10] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
         <div className="flex h-5 sm:h-7 items-center gap-1.5 border-b border-white/[0.06] px-3">
           <span className="size-2 rounded-full bg-white/15" />
           <span className="size-2 rounded-full bg-white/15" />
@@ -63,10 +63,21 @@ export function DeviceShowcase({
       </div>
 
       {/* phone, overlapping the bottom-right */}
-      <div className="absolute right-[5%] bottom-[7%] w-[21%] rounded-[16%/7.5%] border border-white/15 bg-black p-[2.2%] shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2">
-        <div className="relative aspect-[390/844] overflow-hidden rounded-[13%/6%]">
-          <Image src={mobile} alt={`${name} website on mobile`} fill sizes="(min-width: 960px) 140px, 25vw" className="object-cover object-top" />
-          <span aria-hidden className="absolute top-[2%] left-1/2 h-[3.2%] w-[34%] -translate-x-1/2 rounded-full bg-black" />
+      {/* Thin bezel; the screen has a status bar under the island so the site starts below it. */}
+      <div className="absolute right-[3%] bottom-[5%] w-[23%] rounded-[15%/7%] border border-white/20 bg-black p-[3px] shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 sm:p-1">
+        <div className="relative flex aspect-[390/844] flex-col overflow-hidden rounded-[13%/6%] bg-black">
+          <div aria-hidden className="relative flex h-[6.5%] shrink-0 items-center justify-between px-[11%] text-[clamp(5px,0.75vw,9px)] font-semibold text-white">
+            <span>9:41</span>
+            <span className="absolute top-1/2 left-1/2 h-[55%] w-[32%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1a1a1c]" />
+            <span className="flex items-center gap-[2px]">
+              <span className="h-[0.7em] w-[1.6em] rounded-[2px] border border-white/80 p-px">
+                <span className="block h-full w-3/4 rounded-[1px] bg-white" />
+              </span>
+            </span>
+          </div>
+          <div className="relative flex-1">
+            <Image src={mobile} alt={`${name} website on mobile`} fill sizes="(min-width: 960px) 160px, 25vw" className="object-cover object-top" />
+          </div>
         </div>
       </div>
     </div>
