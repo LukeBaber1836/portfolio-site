@@ -33,11 +33,14 @@ export type Project = {
   /** What I did on it, one line. */
   role: string;
   stack: string[];
-  image: string;
+  /** Live-site captures for DeviceShowcase (public/images/work). */
+  desktop: string;
+  mobile: string;
+  /** Brand colour, tints the showcase stage. */
+  accent: string;
   live: string;
-  github: string;
-  storyTitle: string;
-  story: React.ReactNode;
+  github?: string;
+  story?: { title: string; body: React.ReactNode };
 };
 
 export const PROJECTS: Project[] = [
@@ -48,11 +51,14 @@ export const PROJECTS: Project[] = [
     summary: "Instant 3D-printing quotes through a REST API, built on the Prusa Slicer CLI.",
     role: "Product, API, dashboard and billing.",
     stack: ["Next.js", "TypeScript", "Python", "FastAPI", "Tailwind CSS"],
-    image: "/assets/work/thumb1.png",
+    desktop: "/images/work/cloud-slicer-desktop.webp",
+    mobile: "/images/work/cloud-slicer-mobile.webp",
+    accent: "#d4d4d8",
     live: "https://www.cloudslicer3d.com/",
     github: "https://github.com/Cloud-Slicer",
-    storyTitle: "Why I built Cloud Slicer",
-    story: (
+    story: {
+      title: "Why I built Cloud Slicer",
+      body: (
       <>
         <p>
           One day I was browsing <A href="https://www.xometry.com/">Xometry&apos;s</A> website and noticed their
@@ -72,16 +78,41 @@ export const PROJECTS: Project[] = [
           build their own quoting tools, or any automation they want.
         </p>
         <Figure
-          src="/assets/work/thumb1/image2.png"
-          alt="A quoting tool built on the Cloud Slicer API"
-          caption="A quoting tool built on Cloud Slicer's REST API"
+          src="/images/work/cloud-slicer-widget.webp"
+          alt="Cloud Slicer's quote widget with a model loaded"
+          caption="The quote widget, built on Cloud Slicer's REST API"
         />
         <p>
           A few months later, <A href="https://www.cloudslicer3d.com/">Cloud Slicer is in beta</A>, with real users
           testing it and sending feedback. It&apos;s still evolving, and I&apos;m excited to see where it goes.
         </p>
       </>
-    ),
+      ),
+    },
+  },
+  {
+    id: "saken-pressure-wash",
+    name: "Saken's Pressure Washing",
+    kind: "Small-business website",
+    summary: "A Tyler pressure-washing site built to turn visits into free-estimate requests.",
+    role: "Design and build.",
+    stack: ["Next.js", "Vercel"],
+    desktop: "/images/work/saken-pressure-wash-desktop.webp",
+    mobile: "/images/work/saken-pressure-wash-mobile.webp",
+    accent: "#f29a3a",
+    live: "https://www.sakenpressurewash.com/",
+  },
+  {
+    id: "landmark-aesthetics",
+    name: "Landmark Aesthetics",
+    kind: "Small-business website",
+    summary: "A calm, bookable site for an aesthetics clinic in Jacksonville, Texas.",
+    role: "Design and build.",
+    stack: ["Next.js", "Vercel"],
+    desktop: "/images/work/landmark-aesthetics-desktop.webp",
+    mobile: "/images/work/landmark-aesthetics-mobile.webp",
+    accent: "#4f7a58",
+    live: "https://www.landmarkaesthetics.net/",
   },
   {
     id: "poly-hammer",
@@ -90,11 +121,14 @@ export const PROJECTS: Project[] = [
     summary: "Website, billing and build tooling for the Meta-Human DNA Blender add-on.",
     role: "Frontend, Stripe billing, FastAPI backend and CI/CD.",
     stack: ["Next.js", "TypeScript", "Python", "FastAPI", "Stripe", "Terraform", "GitHub Actions"],
-    image: "/assets/work/thumb2.png",
+    desktop: "/images/work/poly-hammer-desktop.webp",
+    mobile: "/images/work/poly-hammer-mobile.webp",
+    accent: "#e5b93a",
     live: "https://www.polyhammer.com/",
     github: "https://github.com/poly-hammer",
-    storyTitle: "My role at Poly Hammer",
-    story: (
+    story: {
+      title: "My role at Poly Hammer",
+      body: (
       <>
         <p>
           Poly Hammer was built with a partner who has years of experience in 3D animation and game design. I built
@@ -117,7 +151,8 @@ export const PROJECTS: Project[] = [
           customers still come in through the payment pipeline and backend I built.
         </p>
       </>
-    ),
+      ),
+    },
   },
   {
     id: "cowgirl-beef",
@@ -126,11 +161,14 @@ export const PROJECTS: Project[] = [
     summary: "A western-style site for a grass-fed beef farm, with a custom order estimator.",
     role: "Brand palette, design and build.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    image: "/assets/work/thumb3.png",
+    desktop: "/images/work/cowgirl-beef-desktop.webp",
+    mobile: "/images/work/cowgirl-beef-mobile.webp",
+    accent: "#9b2f24",
     live: "https://cowgirl-beef.vercel.app/",
     github: "https://github.com/LukeBaber1836/cowgirl_beef",
-    storyTitle: "Designing for Cowgirl Beef",
-    story: (
+    story: {
+      title: "Designing for Cowgirl Beef",
+      body: (
       <>
         <p>
           Cowgirl Beef wanted a site that felt modern but still carried the rustic character of Texas ranching. I
@@ -148,6 +186,7 @@ export const PROJECTS: Project[] = [
           different direction, which is exactly what a good small-business site should do.
         </p>
       </>
-    ),
+      ),
+    },
   },
 ];

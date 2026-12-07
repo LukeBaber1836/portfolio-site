@@ -54,47 +54,9 @@ const MORE = [
 export default function Services() {
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <div aria-hidden className="site-grid pointer-events-none absolute inset-0 -z-10" />
-        <div className="container mx-auto pt-14 pb-16 xl:pt-24 xl:pb-20">
-          <Reveal>
-            <SectionIntro
-              as="h1"
-              label="Services"
-              title={
-                <>
-                  Build it once. <span className="gold-text">Let it run.</span>
-                </>
-              }
-              lede="Websites that bring in work, and automations that take the busywork off your plate."
-            />
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {PRIMARY.map((s) => (
-                <a
-                  key={s.id}
-                  href={`#${s.id}`}
-                  className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-fg-2 transition-colors hover:border-line-strong hover:text-white"
-                >
-                  <span className="text-xs tabular-nums text-fg-3">{s.number}</span>
-                  {s.title}
-                </a>
-              ))}
-              <a
-                href="#more"
-                className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-fg-2 transition-colors hover:border-line-strong hover:text-white"
-              >
-                <span className="text-xs tabular-nums text-fg-3">03</span>
-                Everything else
-              </a>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+      <h1 className="sr-only">Services</h1>
       {PRIMARY.map((s) => (
-        <section key={s.id} id={s.id} className="scroll-mt-20 border-t border-line">
+        <section key={s.id} id={s.id} className="scroll-mt-20 border-line [&:not(:nth-child(2))]:border-t">
           <div className="container mx-auto grid gap-10 py-16 lg:grid-cols-[0.85fr_1.15fr] xl:gap-16 xl:py-24">
             <Reveal className="lg:sticky lg:top-28 lg:self-start">
               <p className="text-sm tabular-nums text-fg-3">{s.number}</p>

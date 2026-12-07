@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { BsGithub } from "react-icons/bs";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DeviceShowcase } from "@/components/site/DeviceShowcase";
 import { FinalCTA } from "@/components/site/FinalCTA";
 import { SectionIntro } from "@/components/site/SectionIntro";
 import { PROJECTS } from "@/components/site/projects";
@@ -96,19 +96,14 @@ const Work = () => {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="mt-8 grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] xl:gap-12"
           >
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative block aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface"
-            >
-              <Image
-                src={project.image}
-                alt={`${project.name} website`}
-                fill
+            <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name}`} className="block">
+              <DeviceShowcase
+                name={project.name}
+                url={project.live}
+                desktop={project.desktop}
+                mobile={project.mobile}
+                accent={project.accent}
                 preload={index === 0}
-                sizes="(min-width: 960px) 640px, 100vw"
-                className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
               />
             </a>
 
@@ -138,27 +133,31 @@ const Work = () => {
                     <ArrowUpRight />
                   </a>
                 </Button>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="outlineGold" size="xl">
-                      <BookOpen />
-                      Read the story
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto scrollbar-subtle sm:p-8">
-                    <DialogHeader>
-                      <p className="text-xs text-fg-3">{project.kind}</p>
-                      <DialogTitle className="text-2xl tracking-tight">{project.storyTitle}</DialogTitle>
-                      <DialogDescription className="sr-only">{project.summary}</DialogDescription>
-                    </DialogHeader>
-                    <div className="mt-2 flex flex-col gap-5 text-[15px] leading-7 text-fg-2">{project.story}</div>
-                  </DialogContent>
-                </Dialog>
-                <Button asChild variant="outline" size="icon" className="size-11">
-                  <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} on GitHub`}>
-                    <BsGithub />
-                  </a>
-                </Button>
+                {project.story && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="outlineGold" size="xl">
+                        <BookOpen />
+                        Read the story
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto scrollbar-subtle sm:p-8">
+                      <DialogHeader>
+                        <p className="text-xs text-fg-3">{project.kind}</p>
+                        <DialogTitle className="text-2xl tracking-tight">{project.story.title}</DialogTitle>
+                        <DialogDescription className="sr-only">{project.summary}</DialogDescription>
+                      </DialogHeader>
+                      <div className="mt-2 flex flex-col gap-5 text-[15px] leading-7 text-fg-2">{project.story.body}</div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+                {project.github && (
+                  <Button asChild variant="outline" size="icon" className="size-11">
+                    <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} on GitHub`}>
+                      <BsGithub />
+                    </a>
+                  </Button>
+                )}
               </div>
             </div>
           </motion.article>

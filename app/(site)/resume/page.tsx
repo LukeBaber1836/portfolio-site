@@ -45,16 +45,19 @@ const experience = {
   items: [
     {
       company: "PostHog",
+      logo: { src: "/images/logos/posthog.svg", className: "" },
       position: "Technical Customer Success Manager",
       duration: "June, 2026 - Present",
     },
     {
       company: "IBM",
+      logo: { src: "/images/logos/ibm.svg", className: "bg-white p-1.5" },
       position: "Technical Sales Engineer",
       duration: "July, 2023 - May, 2025",
     },
     {
       company: "Dematic",
+      logo: { src: "/images/logos/dematic.png", className: "bg-white p-1" },
       position: "Controls Engineer Intern",
       duration: "Summer of 2022",
     },
@@ -65,6 +68,7 @@ const experience = {
     },
     {
       company: "Chick-fil-A",
+      logo: { src: "/images/logos/chick-fil-a.png", className: "bg-white p-1" },
       position: "Team Member",
       duration: "May 2017 - August, 2019",
     },
@@ -194,6 +198,29 @@ const skills = {
   ],
 };
 
+/** Rounded square with the employer's mark; initials when there's no logo. */
+function CompanyLogo({ company, logo }: { company: string; logo?: { src: string; className: string } }) {
+  return (
+    <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-surface">
+      {logo ? (
+        <span className={`absolute inset-0 ${logo.className}`}>
+          <span className="relative block size-full">
+            <Image src={logo.src} alt={`${company} logo`} fill sizes="44px" className="object-contain" />
+          </span>
+        </span>
+      ) : (
+        <span className="text-xs font-semibold text-fg-2" aria-hidden>
+          {company
+            .split(" ")
+            .slice(0, 2)
+            .map((w) => w[0])
+            .join("")}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function Section({ title, children, delay = 0 }: { title: string; children: React.ReactNode; delay?: number }) {
   return (
     <Reveal delay={delay} as="section" className="border-t border-line pt-6">
@@ -236,12 +263,16 @@ const Resume = () => {
         <Section title="Experience">
           <ol className="flex flex-col">
             {experience.items.map((item) => (
-              <li key={item.company} className="grid gap-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1fr_auto] sm:gap-6">
-                <div>
+              <li
+                key={item.company}
+                className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
+              >
+                <CompanyLogo company={item.company} logo={item.logo} />
+                <div className="min-w-0">
                   <p className="text-[15px] font-medium text-white">{item.position}</p>
                   <p className="text-sm text-fg-2">{item.company}</p>
                 </div>
-                <p className="text-sm tabular-nums text-fg-3 sm:text-right">{item.duration}</p>
+                <p className="col-start-2 text-sm tabular-nums text-fg-3 sm:col-start-auto sm:text-right">{item.duration}</p>
               </li>
             ))}
           </ol>
