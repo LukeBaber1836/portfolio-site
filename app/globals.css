@@ -147,6 +147,12 @@
 
 
 @layer base {
+  /* Always reserve the scrollbar's space, so pages don't shift sideways when one
+     page scrolls and the next doesn't. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply font-primary bg-background text-white leading-loose;
   }
@@ -449,3 +455,9 @@
   }
 }
 
+/* Dialogs lock scrolling (react-remove-scroll) and add a right margin to stand in for
+   the hidden scrollbar. The gutter above already holds that space, so the margin would
+   push the page left. Unlayered and more specific so it beats the library's !important. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}

@@ -121,8 +121,7 @@ const Work = () => {
             </a>
 
             <div>
-              <p className="text-xs text-fg-3">{project.kind}</p>
-              <h2 className="mt-2 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white xl:text-[40px]">
+              <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white xl:text-[40px]">
                 {project.name}
               </h2>
               <p className="mt-4 text-base leading-7 text-fg-2">{project.summary}</p>
@@ -139,7 +138,7 @@ const Work = () => {
                 ))}
               </ul>
 
-              <div className="mt-8 flex flex-wrap gap-2">
+              <div className="mt-8 flex flex-wrap gap-x-2 gap-y-3">
                 <Button asChild size="xl">
                   <a href={project.live} target="_blank" rel="noopener noreferrer">
                     Visit site
@@ -167,9 +166,9 @@ const Work = () => {
                     </DialogContent>
                   </Dialog>
                 )}
-                {/* Elsewhere links, joined into one segmented group. */}
+                {/* Elsewhere links: round icon buttons, same pattern as the homepage socials. */}
                 {(project.github || project.linkedin || project.youtube) && (
-                  <div className="flex">
+                  <div className="flex gap-2">
                     {(
                       [
                         [project.github, "GitHub", BsGithub],
@@ -182,9 +181,9 @@ const Work = () => {
                           <Button
                             key={site}
                             asChild
-                            variant="outline"
+                            variant="outlineGold"
                             size="icon"
-                            className="-ml-px size-11 rounded-none first:ml-0 first:rounded-l-md last:rounded-r-md hover:z-10 focus-visible:z-10"
+                            className="size-11 rounded-full"
                           >
                             <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} on ${site}`}>
                               <Icon />
