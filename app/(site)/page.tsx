@@ -23,7 +23,9 @@ const Home = () => {
           <div className="order-2 text-center xl:order-none xl:text-left">
             <h1 className="text-[48px] leading-[1.1] font-semibold tracking-[-0.03em] xl:text-[clamp(72px,min(5.2vw,9.5dvh),136px)]">
               Hello I&apos;m <br />{" "}
-              <span className="gold-text inline-block pb-2">Luke Baber</span>
+              <span className="gold-shimmer-outline inline-block pb-2" data-text="Luke Baber">
+                <span className="gold-text">Luke Baber</span>
+              </span>
             </h1>
             <p className="mx-auto mt-4 mb-9 max-w-[500px] text-lg leading-8 text-fg-2 xl:mx-0 xl:mt-[1.5dvh] xl:mb-[5dvh] xl:max-w-[28em] xl:text-[clamp(18px,min(1.25vw,2.2dvh),28px)] xl:leading-[1.6]">
               I build websites and automate the busywork, so you can get back to running your business.
@@ -35,7 +37,7 @@ const Home = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0, duration: 1, ease: "easeInOut" }}
               >
-                <Button asChild variant="outlineGold" size="xl" className={BIG}>
+                <Button asChild size="xl" className={BIG}>
                   <Link href="/files/resume_lukebaber_2025.pdf" download target="_blank">
                     Download CV
                     <FiDownload />

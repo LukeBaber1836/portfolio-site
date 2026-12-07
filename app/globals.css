@@ -411,3 +411,66 @@
     max-width: min(82vw, 2100px);
   }
 }
+
+/* Shimmering gold outline for big gold headings. Put `data-text` with the same words
+   on the element and the fill in a child (<span class="gold-text">), since the copies
+   below paint over the element's own background. Two copies sit behind the fill: a dark stroke that opens a
+   thin gap around each letter, and a wider stroke (::after) that is the outline,
+   with a light band sweeping across it. */
+@utility gold-shimmer-outline {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    /* Grow the box so the stroke isn't clipped at the edges; padding keeps the text in place. */
+    inset: -0.1em;
+    padding: 0.1em;
+    pointer-events: none;
+  }
+
+  &::before {
+    z-index: -1;
+    color: var(--color-background);
+    -webkit-text-stroke: 0.05em var(--color-background);
+  }
+
+  &::after {
+    z-index: -2;
+    -webkit-text-stroke: 0.1em transparent;
+    background-image: linear-gradient(
+      110deg,
+      #b88f3f 0%,
+      #e9c66e 30%,
+      #fff3cf 44%,
+      #ffffff 50%,
+      #fff3cf 56%,
+      #e9c66e 70%,
+      #b88f3f 100%
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gold-shimmer 5s linear infinite;
+  }
+}
+
+@keyframes gold-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer-outline::after {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
