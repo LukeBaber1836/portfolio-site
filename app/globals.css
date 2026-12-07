@@ -412,10 +412,10 @@
   }
 }
 
-/* Thin shimmering gold edge for big gold headings. Put `data-text` with the same words
-   on the element and the fill in a child (<span class="gold-text">): a stroked copy sits
-   right behind the fill, so only a hairline shows outside each letter, with a light
-   band sweeping along it. */
+/* Thin gold edge for big gold headings whose shine follows the pointer (GoldLight writes
+   --gx/--gnear). Put `data-text` with the same words on the element and the fill in a
+   child (<span class="gold-text">): a stroked copy sits right behind the fill, so only a
+   hairline shows outside each letter, and its bright band slides toward the pointer. */
 @utility gold-shimmer-outline {
   position: relative;
   isolation: isolate;
@@ -433,33 +433,19 @@
     background-image: linear-gradient(
       110deg,
       #c9a14a 0%,
-      #e9c66e 35%,
+      #e2bd63 40%,
       #fff3cf 47%,
-      #fffaf0 50%,
+      #ffffff 50%,
       #fff3cf 53%,
-      #e9c66e 65%,
+      #e2bd63 60%,
       #c9a14a 100%
     );
     background-size: 300% 100%;
+    /* Band centre lands under the pointer: gx −1..1 maps across the word. */
+    background-position: calc(50% - var(--gx, -0.35) * 25%) 0;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gold-shimmer 5s linear infinite;
-  }
-}
-
-@keyframes gold-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gold-shimmer-outline::after {
-    animation: none;
-    background-position: 50% 0;
+    opacity: calc(0.6 + var(--gnear, 0) * 0.4);
   }
 }
