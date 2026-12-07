@@ -1,33 +1,27 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import Nav from "./Nav";
 import MobileNav from "./MobileNav";
 import HeaderAuthButton from "./HeaderAuthButton";
 
 const Header = () => {
   return (
-    <header className="border-b border-line">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="text-2xl font-semibold tracking-tight" aria-label="Luke Baber, home">
-          Luke<span className="text-accent">.</span>
+    <header className="py-8 text-white xl:py-[clamp(3rem,5dvh,4.5rem)]">
+      <div className="container mx-auto flex items-center justify-between">
+        {/* logo */}
+        <Link href="/" aria-label="Luke Baber, home">
+          <span className="text-4xl font-semibold min-[1800px]:text-5xl">
+            Luke<span className="text-accent">.</span>
+          </span>
         </Link>
 
-        <div className="hidden items-center gap-6 xl:flex">
+        {/* Desktop nav & login button. "Contact" doubles as the call to action. */}
+        <div className="hidden items-center gap-8 xl:flex min-[1800px]:gap-10">
           <Nav />
-          <div className="h-5 w-px bg-line-strong" aria-hidden />
-          <div className="flex items-center gap-2">
-            <HeaderAuthButton />
-            <Button asChild>
-              <Link href="/contact">
-                Start a project
-                <ArrowRight />
-              </Link>
-            </Button>
-          </div>
+          <HeaderAuthButton />
         </div>
 
+        {/* Mobile nav */}
         <div className="xl:hidden">
           <MobileNav />
         </div>

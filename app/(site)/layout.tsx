@@ -12,9 +12,9 @@ export default function SiteLayout({
       {/* One shared light source for every brushed-gold surface (styles.md §2). */}
       <GoldLight />
       <GitHubCommitBG />
-      <div className="relative z-10 flex min-h-dvh flex-col leading-normal">
+      <div className="site-scale relative z-10 flex min-h-dvh flex-col leading-normal">
         <Header />
-        <main className="flex-1">{children}</main>
+        <main className="flex flex-1 flex-col">{children}</main>
       </div>
     </>
   );

@@ -403,3 +403,11 @@
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
 }
+
+/* Marketing site: on very large screens the container grows with the viewport
+   instead of stopping at 1200px, so pages stay proportionate (e.g. a 5K display). */
+@media (min-width: 1536px) {
+  .site-scale .container {
+    max-width: min(82vw, 2100px);
+  }
+}

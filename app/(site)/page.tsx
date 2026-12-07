@@ -10,28 +10,32 @@ import Stats from "@/components/Stats";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
+// Fills the screen below the header and scales with it: type, photo and stats size off
+// min(width, height), so a laptop and a 5K display both get a centred, proportionate hero.
+const BIG = "min-[1800px]:h-14 min-[1800px]:px-7 min-[1800px]:text-lg";
+
 const Home = () => {
   return (
-    <section className="relative min-h-[80vh] flex flex-col justify-center">
-      <div className="container mx-auto">
-        <div className="flex flex-col xl:flex-row items-center justify-between xl:pt-8 xl:pb-24">
+    <section className="relative flex flex-1 flex-col">
+      <div className="container mx-auto flex flex-1 items-center py-6 xl:py-[3dvh]">
+        <div className="flex w-full flex-col items-center justify-between gap-8 xl:flex-row xl:gap-[4vw]">
           {/* text */}
-          <div className="text-center xl:text-left order-2 xl:order-none">
-            <h1 className="text-[48px] xl:text-[80px] leading-[1.1] font-semibold tracking-[-0.03em]">
+          <div className="order-2 text-center xl:order-none xl:text-left">
+            <h1 className="text-[48px] leading-[1.1] font-semibold tracking-[-0.03em] xl:text-[clamp(72px,min(5.2vw,9.5dvh),136px)]">
               Hello I&apos;m <br />{" "}
               <span className="gold-text inline-block pb-2">Luke Baber</span>
             </h1>
-            <p className="max-w-[500px] mt-4 mb-9 text-lg leading-8 text-fg-2">
+            <p className="mx-auto mt-4 mb-9 max-w-[500px] text-lg leading-8 text-fg-2 xl:mx-0 xl:mt-[1.5dvh] xl:mb-[5dvh] xl:max-w-[28em] xl:text-[clamp(18px,min(1.25vw,2.2dvh),28px)] xl:leading-[1.6]">
               I build websites and automate the busywork, so you can get back to running your business.
             </p>
             {/* button and socials */}
-            <div className="flex flex-col xl:flex-row items-center gap-8">
+            <div className="flex flex-col items-center gap-8 xl:flex-row">
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0, duration: 1, ease: "easeInOut" }}
               >
-                <Button asChild variant="outlineGold" size="xl">
+                <Button asChild variant="outlineGold" size="xl" className={BIG}>
                   <Link href="/files/resume_lukebaber_2025.pdf" download target="_blank">
                     Download CV
                     <FiDownload />
@@ -39,20 +43,20 @@ const Home = () => {
                 </Button>
               </motion.div>
               <div className="mb-8 xl:mb-0">
-                <Socials containerStyles="flex gap-3" />
+                <Socials containerStyles="flex gap-3" iconStyles="min-[1800px]:size-14 min-[1800px]:[&_svg]:size-5" />
               </div>
             </div>
           </div>
           {/* photo */}
-          <div className="order-1 xl:order-none mb-8 xl:mb-0">
-            <Photo />
+          <div className="order-1 xl:order-none">
+            <Photo className="size-[min(300px,78vw)] xl:size-[clamp(400px,min(34vw,56dvh),860px)]" />
           </div>
         </div>
       </div>
-      <Stats />
-      <div className="absolute -bottom-10 right-0">
-        <p className="w-[200px] text-[8px] text-white/40 p-1">* squares map to GitHub Activity</p>
+      <div className="pb-6 xl:pb-[6dvh]">
+        <Stats />
       </div>
+      <p className="absolute right-3 bottom-1 text-[8px] text-white/40 min-[1800px]:text-[10px]">* squares map to GitHub Activity</p>
     </section>
   );
 };
