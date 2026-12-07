@@ -4,9 +4,10 @@ import * as React from "react"
 
 /**
  * Velvet Haze — an out-of-focus silver-and-violet light leak on black film.
- * (21st.dev "velvet-haze". Changes for this repo: a `gold` preset, ref/state
- * updates moved out of render for the React Compiler lint rules, and a
- * low-power GPU hint since it runs as a page background.)
+ * (21st.dev "velvet-haze" by kedhareswer. Changes for this repo: a `gold`
+ * preset; `listenOn="window"` so it can react from behind page content;
+ * ringColor/ringGlow/glow params; ref/state updates moved out of render for
+ * the React Compiler lint rules; a low-power GPU hint.)
  *
  * One full-screen fragment pass. The light is a few broad gaussian lobes — a
  * silver haze high on the left, a violet bloom bleeding in at the top right, a
@@ -64,6 +65,10 @@ export type HazeParams = {
   drag: number
   /** Pointer reach, as a fraction of the box's short side. */
   reach: number
+  /** Light the pointer adds under itself. */
+  glow: number
+  /** Brightness of a click's ring. */
+  ringGlow: number
   // palette, dark to bright
   inkColor: string
   shadowColor: string
@@ -71,6 +76,8 @@ export type HazeParams = {
   violetColor: string
   lavenderColor: string
   silverColor: string
+  /** Colour of a click's ring; empty means the silver. */
+  ringColor: string
 }
 
 export const HAZE_DEFAULTS: HazeParams = {
@@ -96,6 +103,8 @@ export const HAZE_DEFAULTS: HazeParams = {
   lens: 0.6,
   drag: 1,
   reach: 0.42,
+  glow: 0.08,
+  ringGlow: 0.07,
 
   inkColor: "#111112",
   shadowColor: "#060506",
@@ -103,6 +112,7 @@ export const HAZE_DEFAULTS: HazeParams = {
   violetColor: "#9a4fb0",
   lavenderColor: "#b6acd6",
   silverColor: "#d2d1d6",
+  ringColor: "",
 }
 
 /** Overlays on the defaults. Named for the light, not the numbers. */
@@ -128,6 +138,7 @@ export const HAZE_PRESETS: Record<string, Partial<HazeParams>> = {
   gold: {
     violetColor: "#bf953f", lavenderColor: "#d9c9a0", emberColor: "#8a6a3a",
     silverColor: "#d2d0cb", inkColor: "#141416", shadowColor: "#0e0e10",
+    ringColor: "#e2bc62",
   },
 }
 
@@ -142,9 +153,9 @@ const UNIFORMS: Slot[] = [
   ["shadow", "f"], ["fold", "f"], ["softness", "f"],
   ["flow", "f"],
   ["grain", "f"], ["grainSize", "f"], ["jitter", "f"], ["vignette", "f"],
-  ["lens", "f"], ["drag", "f"], ["reach", "f"],
+  ["lens", "f"], ["drag", "f"], ["reach", "f"], ["glow", "f"], ["ringGlow", "f"],
   ["inkColor", "c"], ["shadowColor", "c"], ["emberColor", "c"],
-  ["violetColor", "c"], ["lavenderColor", "c"], ["silverColor", "c"],
+  ["violetColor", "c"], ["lavenderColor", "c"], ["silverColor", "c"], ["ringColor", "c"],
 ]
 
 const uName = (k: string) => "u" + k[0].toUpperCase() + k.slice(1)
@@ -278,7 +289,7 @@ void main(){
   col = mix(col, uInkColor, smoothstep(0.62, 0.92, uv.y) * 0.8);
 
   // ---- lamp, ring, vignette ------------------------------------------------
-  col += uSilverColor * (fall * 0.08 * uLampOn + ring * 0.07);
+  col += uSilverColor * fall * uGlow * uLampOn + uRingColor * ring * uRingGlow;
   vec2 v = (uv - vec2(0.36, 0.3)) * vec2(1.0, 1.1);
   col = mix(col, uInkColor * 0.85, uVignette * smoothstep(0.45, 1.1, length(v)));
 
@@ -340,6 +351,11 @@ export type VelvetHazeProps = {
   params?: Partial<HazeParams>
   /** Pointer drags the silk and pushes the shadow back; click sends a ring. */
   interactive?: boolean
+  /**
+   * Where pointer input is read. "self" (default) is the haze's own box;
+   * "window" is the whole page, for a haze sitting behind other content.
+   */
+  listenOn?: "self" | "window"
   /** Device-pixel-ratio cap. Grain is per-pixel, so 2 is plenty. */
   maxDpr?: number
   /** Content laid over the haze. Pointer events pass through unless opted in. */
@@ -352,6 +368,7 @@ export default function VelvetHaze({
   preset = "velvet",
   params,
   interactive = true,
+  listenOn = "self",
   maxDpr = 2,
   children,
   className = "",
@@ -363,10 +380,10 @@ export default function VelvetHaze({
   const reduced = React.useSyncExternalStore(subscribeReduced, getReduced, () => false)
 
   // Defaults < preset < explicit params.
-  const P = React.useMemo<HazeParams>(
-    () => ({ ...HAZE_DEFAULTS, ...(HAZE_PRESETS[preset] ?? {}), ...(params ?? {}) }),
-    [preset, params],
-  )
+  const P = React.useMemo<HazeParams>(() => {
+    const m = { ...HAZE_DEFAULTS, ...(HAZE_PRESETS[preset] ?? {}), ...(params ?? {}) }
+    return { ...m, ringColor: m.ringColor || m.silverColor }
+  }, [preset, params])
   // The loop reads through a ref, so tuning a value never restarts WebGL.
   const paramsRef = React.useRef(P)
   React.useEffect(() => {
@@ -497,10 +514,23 @@ export default function VelvetHaze({
       rippleNext = (rippleNext + 1) % MAX_RIPPLES
     }
 
-    root.addEventListener("pointermove", onMove)
-    root.addEventListener("pointerdown", onDown)
-    root.addEventListener("pointerleave", onLeave)
-    root.addEventListener("pointercancel", onLeave)
+    // Leaving the page: a pointerout with nowhere to go.
+    const onOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) onLeave()
+    }
+    const page = listenOn === "window"
+    if (page) {
+      window.addEventListener("pointermove", onMove)
+      window.addEventListener("pointerdown", onDown)
+      window.addEventListener("pointercancel", onLeave)
+      window.addEventListener("blur", onLeave)
+      document.addEventListener("pointerout", onOut)
+    } else {
+      root.addEventListener("pointermove", onMove)
+      root.addEventListener("pointerdown", onDown)
+      root.addEventListener("pointerleave", onLeave)
+      root.addEventListener("pointercancel", onLeave)
+    }
 
     let raf = 0
     const onLost = (e: Event) => {
@@ -591,22 +621,30 @@ export default function VelvetHaze({
       observer.disconnect()
       io.disconnect()
       document.removeEventListener("visibilitychange", wake)
-      root.removeEventListener("pointermove", onMove)
-      root.removeEventListener("pointerdown", onDown)
-      root.removeEventListener("pointerleave", onLeave)
-      root.removeEventListener("pointercancel", onLeave)
+      if (page) {
+        window.removeEventListener("pointermove", onMove)
+        window.removeEventListener("pointerdown", onDown)
+        window.removeEventListener("pointercancel", onLeave)
+        window.removeEventListener("blur", onLeave)
+        document.removeEventListener("pointerout", onOut)
+      } else {
+        root.removeEventListener("pointermove", onMove)
+        root.removeEventListener("pointerdown", onDown)
+        root.removeEventListener("pointerleave", onLeave)
+        root.removeEventListener("pointercancel", onLeave)
+      }
       canvas.removeEventListener("webglcontextlost", onLost)
       canvas.removeEventListener("webglcontextrestored", onRestored)
       gl.deleteVertexArray(vao)
       gl.deleteProgram(program)
     }
-  }, [interactive, reduced, generation, maxDpr])
+  }, [interactive, listenOn, reduced, generation, maxDpr])
 
   return (
     <section
       ref={rootRef}
       className={
-        "relative w-full overflow-hidden " + (interactive ? "cursor-crosshair touch-pan-y " : "") + className
+        "relative w-full overflow-hidden " + (interactive && listenOn === "self" ? "cursor-crosshair touch-pan-y " : "") + className
       }
       style={{ height, background: P.inkColor }}
       aria-label="A soft silver and violet light leak on grainy black film"
