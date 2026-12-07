@@ -28,7 +28,15 @@ import {
   SiBootstrap,
   SiVercel,
   SiArduino,
+  SiFastapi,
+  SiGithubactions,
+  SiNeon,
+  SiPosthog,
+  SiResend,
+  SiClaude,
 } from "react-icons/si";
+import { TbBrandFramerMotion } from "react-icons/tb";
+import { Workflow } from "lucide-react";
 
 import Image from "next/image";
 import { FiDownload } from "react-icons/fi";
@@ -112,12 +120,20 @@ const skills = {
       name: "Python",
     },
     {
+      icon: <SiFastapi />,
+      name: "FastAPI",
+    },
+    {
       icon: <FaReact />,
       name: "ReactJS",
     },
     {
       icon: <SiTailwindcss />,
       name: "Tailwind CSS",
+    },
+    {
+      icon: <TbBrandFramerMotion />,
+      name: "Framer Motion",
     },
     {
       icon: <FaHtml5 />,
@@ -148,6 +164,10 @@ const skills = {
       name: "PostgreSQL",
     },
     {
+      icon: <SiNeon />,
+      name: "Neon",
+    },
+    {
       icon: <SiTerraform />,
       name: "Terraform",
     },
@@ -168,6 +188,10 @@ const skills = {
       name: "Git",
     },
     {
+      icon: <SiGithubactions />,
+      name: "GitHub Actions",
+    },
+    {
       icon: <FaFigma />,
       name: "Figma",
     },
@@ -184,12 +208,28 @@ const skills = {
       name: "Stripe API",
     },
     {
+      icon: <SiPosthog />,
+      name: "PostHog",
+    },
+    {
+      icon: <SiResend />,
+      name: "Resend",
+    },
+    {
+      icon: <Workflow size="1em" />,
+      name: "n8n",
+    },
+    {
       icon: <SiOllama />,
       name: "Ollama",
     },
     {
       icon: <SiGithubcopilot />,
       name: "GitHub Copilot",
+    },
+    {
+      icon: <SiClaude />,
+      name: "Claude Code",
     },
     {
       icon: <FaAws />,
