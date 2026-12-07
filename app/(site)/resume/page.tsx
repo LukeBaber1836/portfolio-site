@@ -87,11 +87,15 @@ const education = {
   items: [
     {
       institution: "Texas A&M University",
+      url: "https://www.tamu.edu",
+      logo: { src: "/images/logos/texas-am.svg", className: "bg-white p-1.5" },
       degree: "B.S. Mechatronics Engineering",
       duration: "August, 2019 - May, 2023",
     },
     {
       institution: "The App Brewery",
+      url: "https://www.appbrewery.com",
+      logo: { src: "/images/logos/app-brewery.png", className: "bg-white" },
       degree: "Full Stack Web Development Bootcamp",
       duration: "2024",
     },
@@ -258,7 +262,6 @@ const Resume = () => {
           {[
             ["Location", CONTACT.location],
             ["Email", CONTACT.email],
-            ["Freelance", "Available"],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
               <dt className="text-fg-3">{k}</dt>
@@ -296,12 +299,16 @@ const Resume = () => {
         <Section title="Education" delay={0.05}>
           <ol className="flex flex-col">
             {education.items.map((item) => (
-              <li key={item.institution} className="grid gap-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[1fr_auto] sm:gap-6">
-                <div>
+              <li
+                key={item.institution}
+                className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
+              >
+                <CompanyLogo company={item.institution} logo={item.logo} url={item.url} />
+                <div className="min-w-0">
                   <p className="text-[15px] font-medium text-white">{item.degree}</p>
                   <p className="text-sm text-fg-2">{item.institution}</p>
                 </div>
-                <p className="text-sm tabular-nums text-fg-3 sm:text-right">{item.duration}</p>
+                <p className="col-start-2 text-sm tabular-nums text-fg-3 sm:col-start-auto sm:text-right">{item.duration}</p>
               </li>
             ))}
           </ol>
