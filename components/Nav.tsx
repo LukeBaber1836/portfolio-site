@@ -3,41 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const links = [
-  {
-    name: "home",
-    path: "/",
-  },
-  {
-    name: "services",
-    path: "/services",
-  },
-  {
-    name: "resume",
-    path: "/resume",
-  },
-  {
-    name: "work",
-    path: "/work",
-  },
-  {
-    name: "contact",
-    path: "/contact",
-  },
-];
+import { siteLinks } from "@/components/site/contact-info";
+import { cn } from "@/lib/utils";
 
 const Nav = () => {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-8">
-      {links.map((link, index) => {
+    <nav aria-label="Main" className="flex gap-8 min-[1800px]:gap-10 min-[1800px]:text-lg">
+      {siteLinks.map((link) => {
+        const active = link.path === pathname;
         return (
           <Link
-            key={index}
+            key={link.path}
             href={link.path}
-            className={`${
-              link.path === pathname && "text-accent border-b-2 border-accent"
-            } capitalize font-medium hover:text-accent transition-all`}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "font-medium capitalize transition-all hover:text-accent",
+              active && "border-b-2 border-accent text-accent",
+            )}
           >
             {link.name}
           </Link>

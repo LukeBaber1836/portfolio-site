@@ -43,7 +43,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Luke Baber",
   description:
-    "Web development, UI/UX design, 3D modeling & printing, app development, and automation by Luke Baber.",
+    "Custom websites and business automation by Luke Baber, Tyler, Texas.",
   appleWebApp: {
     title: "Luke Baber",
     statusBarStyle: "default",

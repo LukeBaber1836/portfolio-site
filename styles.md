@@ -27,8 +27,9 @@
 **Gold gradient recipe** (primary buttons, wordmark): `linear-gradient(135deg, #bf953f, #fcf6ba 55%, #aa771c)`.
 In Tailwind: `bg-gradient-to-bl from-gold-d1 via-gold-l1 to-gold-d2`.
 
-**Type:** JetBrains Mono (`font-primary`) everywhere. Scale: `.h1` 48px/xl:80px (marketing only),
-`.h2` 36px/xl:48px, `.h3` 20px/xl:24px. App pages use `PageHeader` (2xl/xl:3xl title, `sm` description).
+**Type:** JetBrains Mono (`font-primary`) everywhere. Marketing display titles go through `SectionIntro`
+(`components/site/`): h1 36/48/56px, h2 28/36/40px, `tracking-[-0.03em]`; the home hero keeps 48px/xl:80px.
+App pages use `PageHeader` (2xl/xl:3xl title, `sm` description).
 
 **Radius:** `0.75rem` (`--radius`). Cards `rounded-2xl`, inputs/buttons `rounded-xl`, pills `rounded-full`.
 
@@ -44,8 +45,8 @@ Marketing container caps at 1200px at all sizes ≥1200px.
 ## 2. App surfaces (admin / portal / auth) — flat, 2026-11 redesign
 
 The app shells dropped claymorphism for a flat Linear/Vercel/Stripe-style system. **Separation comes from
-lightness steps and 1px hairlines, never shadows.** Claymorphism (`.clay*`, gold gradients) is now
-**marketing-site only** (`app/(site)/`, `components/*.tsx`).
+lightness steps and 1px hairlines, never shadows.** Since 2026-12 the marketing site (`app/(site)/`) uses the
+same system (see §4). Only `.clay` survives, for `ui/link-preview`.
 
 | Token | Value | Use |
 |---|---|---|
@@ -80,8 +81,8 @@ lightness steps and 1px hairlines, never shadows.** Claymorphism (`.clay*`, gold
 ## 3. Components
 
 - **Button** (`components/ui/button.tsx`): app variants `default` (flat gold, one per view), `outline`, `secondary`,
-  `ghost`, `destructive`, `link`; sizes `default h-9`, `sm h-8`, `lg h-10`, `icon`, `icon-sm`. Marketing-only variants
-  `brand` (old gold-gradient pill), `goldOutline`, `iconOutline` keep the clay look and original sizing via compound variants.
+  `ghost`, `destructive`, `link`, `outlineGold`; sizes `default h-9`, `sm h-8`, `lg h-10`, `xl h-11` (marketing CTAs),
+  `icon`, `icon-sm`. The old clay marketing variants (`brand`, `goldOutline`, `iconOutline`) were removed.
 - **App page building blocks** (`components/shared/`): `PageHeader` (title + `meta` " · " line + `back` link + actions;
   replaces the old auto-breadcrumb), `PageTabs` (detail-page underline tabs with counts), `SlidingTabs` (small segmented
   filter), `StatStrip`/`Stat` (one container split by hairlines — never a grid of KPI cards), `SectionHeader`/`SectionLink`,
@@ -97,8 +98,8 @@ lightness steps and 1px hairlines, never shadows.** Claymorphism (`.clay*`, gold
   input-otp, scroll-area). Never add `dark:` or `slate-*` classes — this codebase has no light theme.
   Labels: 12px sentence case `text-fg-2`. Errors: danger border + shake + `role="alert"` message.
   Date inputs add `[color-scheme:dark]`. `NativeSelect` has a custom chevron, options on `bg-popover`.
-- **Tabs:** marketing `ui/tabs` active = gold gradient. App: `PageTabs` (underline, white) for sections; `SlidingTabs` for filters — hairline well, flat white/8% chip gliding between segments, white label.
-- **Nav:** marketing active link `text-accent border-b-2`. App sidebar (inset variant, 240px, groups Work/Billing): 32px items, active = white text on white/7%, counts as tertiary numbers (gold dot only when collapsed).
+- **Tabs:** `ui/tabs` is flat (active = white on white/7%). App: `PageTabs` (underline, white) for sections; `SlidingTabs` for filters — hairline well, flat white/8% chip gliding between segments, white label.
+- **Nav:** marketing header = the original layout (logo, text links with a gold underline on the active page, one gold "Client login" button; "Contact" is the call to action). Homepage fills the screen and scales type/photo/stats with `clamp(…, min(vw, dvh), …)`; `.site-scale .container` widens past 1536px. The name on the homepage uses `gold-shimmer-outline` (hairline stroke right behind a `gold-text` fill; two opposite comets on it face the pointer via GoldLight `--ga`); Download CV is the solid gold button. App sidebar (inset variant, 240px, groups Work/Billing): 32px items, active = white text on white/7%, counts as tertiary numbers (gold dot only when collapsed).
 - **Topbar:** 48px, hairline bottom border, sidebar trigger + right slot (TimerBar in admin, client name in portal). The auto-breadcrumb was removed (it could only show "Details" for IDs); `PageHeader.back` carries real names.
 - **Dialogs/Sheets/Dropdowns/Popover/Command/Avatar/Skeleton/Progress/Separator/Table/Tooltip/InputOTP/Sonner/Sidebar/ScrollArea/AlertDialog/Label:** shadcn, skinned to brand (cards get `clay`, focus rings accent).
 - **Badge** (`ui/badge`): 20px, `rounded-md`. `StatusBadge`/`statusBadgeFor` = neutral chip + 6px tone dot + label (never colour alone); `danger` also tints. Admin project status uses `PROJECT_STATUS_ADMIN` ("Client review").
@@ -133,9 +134,15 @@ lightness steps and 1px hairlines, never shadows.** Claymorphism (`.clay*`, gold
 
 ---
 
-## 4. Motion (marketing)
+## 4. Marketing site (`app/(site)/`, `components/site/`)
 
-- Route change: `app/(site)/template.tsx` 0.75s fade. Stagger patterns: Socials, GitHub grid.
+- Same flat tokens as §2: `surface` panels, `line` hairlines, `rounded-xl` max, no shadows/glows. `<GoldLight />` is mounted in the site layout.
+- Gold: primary CTAs `Button` default (brushed); secondary `outlineGold`; one display phrase per view may use `gold-text`
+  (brushed metal clipped to glyphs, sheen follows the pointer via GoldLight): the home name, the Services headline. Photo ring = flat brushed-gold SVG gradient stroke, no glow filter.
+- Building blocks: `SectionIntro` (gold-dot label + title + lede), `Reveal` (in-view fade-up), `FinalCTA`, `CopyEmailButton`, `site-grid` hero backdrop. Project data lives in `components/site/projects.tsx`.
+- Homepage layout is the user's (hero + photo + stats + GitHub background); change styling there, not structure.
+- Copy: short and direct. Focus is websites + automation; other services are a secondary row.
+- Motion: route change `template.tsx` 250ms slide+blur (page tokens). Stagger patterns: Socials, GitHub grid.
 - `app-enter` keyframe (routes in app shells): 250ms slide-up 8px + blur, `both` fill.
 
 ## 5. App density (portal/admin/auth)
@@ -214,7 +221,7 @@ Chart slots: `--color-chart-1 #d9b45f` (billable, gold), `--color-chart-2 #4b4b5
 ## 11. Anti-pattern guardrails (no AI-slop look)
 
 Check new UI against this list before shipping:
-- No gradients, glows, inset/puffy shadows, or glassmorphism in the app shells (gold gradient = marketing only). No Inter/system fonts — JetBrains Mono is the brand.
+- No gradients, glows, inset/puffy shadows, or glassmorphism in the app shells (marketing included; brushed gold via the `gold-*` utilities only). No Inter/system fonts — JetBrains Mono is the brand.
 - No icon-in-coloured-circle decorations, no cards inside cards, no pill-shaped containers, nothing rounder than 12px.
 - One gold element per region. No uppercase-tracked eyebrows. No helper copy that explains the obvious.
 - No emojis in UI copy or email. Arrows (`→`) and Lucide icons only.

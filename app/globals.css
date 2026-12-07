@@ -147,6 +147,12 @@
 
 
 @layer base {
+  /* Always reserve the scrollbar's space, so pages don't shift sideways when one
+     page scrolls and the next doesn't. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply font-primary bg-background text-white leading-loose;
   }
@@ -156,30 +162,6 @@
   ::after,
   ::before {
     border-color: var(--color-border);
-  }
-
-  .h1 {
-    @apply text-[48px] xl:text-[80px] leading-[1.1] font-semibold;
-  }
-
-  .h2 {
-    @apply text-[36px] xl:text-[48px] leading-[1.1] font-semibold;
-  }
-
-  .h3 {
-    @apply text-[20px] xl:text-[24px] leading-[1.1] font-semibold;
-  }
-
-  .text-outline {
-    -webkit-text-stroke: 1px #f3d076;
-  }
-
-  .text-outline-white {
-    -webkit-text-stroke: 1px #ffffff;
-  }
-
-  .text-outline-hover {
-    -webkit-text-stroke: 1px #f3d076;
   }
 }
 
@@ -210,52 +192,6 @@
       -4px -4px 12px rgba(255, 255, 255, 0.04),
       inset 1px 1px 2px rgba(255, 255, 255, 0.07),
       inset -2px -2px 6px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Same puffy elevation as .clay, plus a gold glow layer that fades in/out on
-     hover instead of snapping in (the glow shadow is always present at 0 alpha
-     so the transition has something to interpolate from). No transition is
-     declared here on purpose: every element using this class already carries
-     Tailwind's transition-all, and a second `transition` shorthand here would
-     clobber transition-property to "box-shadow" only, freezing transform/color
-     transitions (e.g. hover rotate) so they snap instead of animating. */
-  .clay-glow {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4),
-      0 0 0 0 rgba(243, 208, 118, 0);
-  }
-
-  .clay-glow:hover {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4),
-      0 0 24px 6px rgba(243, 208, 118, 0.45);
-  }
-
-  /* No elevation at rest (icon-only) — the puffy shadow appears only on
-     hover. Same no-transition-declared reasoning as .clay-glow above. */
-  .clay-hover:hover {
-    box-shadow:
-      6px 6px 16px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(255, 255, 255, 0.04),
-      inset 1px 1px 2px rgba(255, 255, 255, 0.07),
-      inset -2px -2px 6px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Sunken well, carved into a parent .clay card rather than sitting on top of
-     it — no outer shadow (that would read as raised), just a dominant dark
-     inset on the top/left wall and a faint rim light on the bottom/right.
-     Pair with a darker fill (bg-background/60) so it reads as recessed, not
-     just "a card inside a card". */
-  .clay-recessed {
-    box-shadow:
-      inset 3px 3px 8px rgba(0, 0, 0, 0.5),
-      inset -1px -1px 2px rgba(255, 255, 255, 0.04);
   }
 
   /* Keep v3-style container behavior with custom breakpoints only. */
@@ -442,4 +378,112 @@
   background-repeat: no-repeat, repeat, no-repeat;
   background-blend-mode: normal, multiply, normal;
   box-shadow: inset 0 1px 0 rgb(255 250 225 / 0.5);
+}
+
+/* Brushed gold for a word or two of display type (marketing headlines). Same metal ramp as
+   gold-brushed, clipped to the glyphs; GoldLight drives --gx so the bright band slides
+   across the letters as the pointer moves. Use on one phrase per view, never body copy. */
+@utility gold-text {
+  background-image: linear-gradient(
+    100deg,
+    #b88f3f 0%,
+    #d8b056 18%,
+    #f3d076 38%,
+    #fff0c4 50%,
+    #f0cc72 62%,
+    #d8b056 82%,
+    #b88f3f 100%
+  );
+  background-size: 260% 100%;
+  background-position: calc(50% - var(--gx, -0.35) * 45%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Marketing hero backdrop: a hairline grid that fades out from the top. Flat, no glow. */
+@utility site-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Marketing site: on very large screens the container grows with the viewport
+   instead of stopping at 1200px, so pages stay proportionate (e.g. a 5K display). */
+@media (min-width: 1536px) {
+  .site-scale .container {
+    max-width: min(82vw, 2100px);
+  }
+}
+
+/* Thin gold edge for big gold headings. Put `data-text` with the same words on the
+   element and the fill in a child (<span class="gold-text">). Behind the fill, a stroked
+   copy leaves a dim gold hairline outside each letter. In front, a sharp warm-white line
+   sits right on the letter edges, but only where the light falls: a specular glint on
+   polished metal, not a glow. The light follows the pointer anywhere on screen
+   (GoldLight's --gpx/--gpy, the pointer's position in this element's box, unclamped). */
+@utility gold-shimmer-outline {
+  /* Light centre, held near the text so the nearest stretch of edge always catches it. */
+  --spot-x: calc(clamp(-0.06, var(--gpx, 0.25), 1.06) * 100%);
+  --spot-y: calc(clamp(-0.45, var(--gpy, 0.5), 1.45) * 100%);
+  position: relative;
+  isolation: isolate;
+
+  /* The face holds still as an even, rich gold (no pale band), so the light shows on
+     the edge rather than across the letters. */
+  & .gold-text {
+    background-image: linear-gradient(100deg, #c49a45 0%, #e2bb5f 35%, #edc86c 55%, #d6ad52 100%);
+    background-size: 100% 100%;
+    background-position: 0 0;
+  }
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    /* Grow the box so the stroke isn't clipped at the edges; padding keeps the text in place. */
+    inset: -0.1em;
+    padding: 0.1em;
+    pointer-events: none;
+  }
+
+  /* behind the fill: the dim gold hairline */
+  &::after {
+    z-index: -1;
+    -webkit-text-stroke: max(1.5px, 0.025em) transparent;
+    background-image: linear-gradient(110deg, rgb(184 143 63 / 0.6), rgb(226 189 99 / 0.75) 50%, rgb(184 143 63 / 0.6));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* in front: the glint. A solid stroke on the glyph edge (no fill), masked to the
+     light so it fades out along the edge; it never blurs, only gets brighter as the
+     cursor comes closer. */
+  &::before {
+    z-index: 1;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: max(0.625px, 0.009em) #fff;
+    --glint: radial-gradient(
+      circle max(200px, 3.2em) at var(--spot-x) var(--spot-y),
+      #000 0%,
+      rgb(0 0 0 / 0.85) 16%,
+      rgb(0 0 0 / 0.35) 36%,
+      transparent 58%
+    );
+    -webkit-mask-image: var(--glint);
+    mask-image: var(--glint);
+    opacity: calc(0.85 + var(--gnear, 0) * 0.15);
+  }
+}
+
+/* Dialogs lock scrolling (react-remove-scroll) and add a right margin to stand in for
+   the hidden scrollbar. The gutter above already holds that space, so the margin would
+   push the page left. Unlayered and more specific so it beats the library's !important. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
 }

@@ -1,72 +1,13 @@
 "use client";
 
 import React from "react";
-import {
-  FaHtml5,
-  FaCss3,
-  FaJs,
-  FaReact,
-  FaFigma,
-  FaNodeJs,
-  FaDotCircle,
-  FaStripe,
-  FaJava,
-  FaAws,
-} from "react-icons/fa";
-import {
-  SiTailwindcss,
-  SiNextdotjs,
-  SiTypescript,
-  SiGithub,
-  SiPython,
-  SiGit,
-  SiOllama,
-  SiGithubcopilot,
-  SiCplusplus,
-  SiPostgresql,
-  SiTerraform,
-  SiShadcnui,
-  SiBootstrap,
-  SiVercel,
-  SiArduino,
-} from "react-icons/si";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import Image from "next/image";
+import { FiDownload } from "react-icons/fi";
 
-const about = {
-  title: "About Me",
-  description:
-    "I am a software engineer with a passion for building web applications. I have experience in front-end and back-end development, and I am always eager to learn new technologies and improve my skills.",
-  info: [
-    {
-      fieldName: "Name",
-      fieldValue: "Luke Baber",
-    },
-    {
-      fieldName: "Phone",
-      fieldValue: "(903)-253-7363",
-    },
-    {
-      fieldName: "Experience",
-      fieldValue: "3+ years",
-    },
-    {
-      fieldName: "Email",
-      fieldValue: "luke.baber1@gmail.com",
-    },
-    {
-      fieldName: "Freelance",
-      fieldValue: "Available",
-    },
-  ],
-};
+import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/site/Reveal";
+import { CONTACT } from "@/components/site/contact-info";
 
 const experience = {
   icon: "/assets/resume/badge.svg",
@@ -76,16 +17,22 @@ const experience = {
   items: [
     {
       company: "PostHog",
+      url: "https://posthog.com",
+      logo: { src: "/images/logos/posthog.svg", className: "" },
       position: "Technical Customer Success Manager",
       duration: "June, 2026 - Present",
     },
     {
       company: "IBM",
+      url: "https://www.ibm.com",
+      logo: { src: "/images/logos/ibm.svg", className: "bg-white p-1.5" },
       position: "Technical Sales Engineer",
       duration: "July, 2023 - May, 2025",
     },
     {
       company: "Dematic",
+      url: "https://www.dematic.com",
+      logo: { src: "/images/logos/dematic.png", className: "bg-white p-1" },
       position: "Controls Engineer Intern",
       duration: "Summer of 2022",
     },
@@ -96,6 +43,8 @@ const experience = {
     },
     {
       company: "Chick-fil-A",
+      url: "https://www.chick-fil-a.com",
+      logo: { src: "/images/logos/chick-fil-a.png", className: "bg-white p-1" },
       position: "Team Member",
       duration: "May 2017 - August, 2019",
     },
@@ -110,11 +59,15 @@ const education = {
   items: [
     {
       institution: "Texas A&M University",
+      url: "https://www.tamu.edu",
+      logo: { src: "/images/logos/texas-am.svg", className: "bg-white p-1.5" },
       degree: "B.S. Mechatronics Engineering",
       duration: "August, 2019 - May, 2023",
     },
     {
       institution: "The App Brewery",
+      url: "https://www.appbrewery.com",
+      logo: { src: "/images/logos/app-brewery.png", className: "bg-white" },
       degree: "Full Stack Web Development Bootcamp",
       duration: "2024",
     },
@@ -125,266 +78,173 @@ const skills = {
   title: "My Skills",
   description:
     "I have a diverse set of skills that I have acquired through my education, continual learning, and work experience.",
+  // Brand logos in public/images/skills (Devicon / Simple Icons / the brand's own mark).
   items: [
-    {
-      icon: <SiPython />,
-      name: "Python",
-      color: "group-hover:text-yellow-300",
-    },
-    {
-      icon: <FaReact />,
-      name: "ReactJS",
-      color: "group-hover:text-sky-500",
-    },
-    {
-      icon: <SiTailwindcss />,
-      name: "Tailwind CSS",
-      color: "group-hover:text-teal-500",
-    },
-    {
-      icon: <FaHtml5 />,
-      name: "HTML",
-      color: "group-hover:text-red-500",
-    },
-    {
-      icon: <FaCss3 />,
-      name: "CSS",
-      color: "group-hover:text-blue-500",
-    },
-    {
-      icon: <SiTypescript />,
-      name: "TypeScript",
-      color: "group-hover:text-blue-500",
-    },
-    {
-      icon: <SiNextdotjs />,
-      name: "NextJS",
-      color:
-        "border border-transparent group-hover:text-black group-hover:bg-white rounded-full",
-    },
-    {
-      icon: <FaNodeJs />,
-      name: "NodeJS",
-      color: "group-hover:text-green-500",
-    },
-    {
-      icon: <FaJs />,
-      name: "JavaScript",
-      color: "group-hover:text-yellow-400",
-    },
-    {
-      icon: <SiPostgresql />,
-      name: "PostgreSQL",
-      color: "group-hover:text-blue-300",
-    },
-    {
-      icon: <SiTerraform />,
-      name: "Terraform",
-      color: "group-hover:text-purple-600",
-    },
-    {
-      icon: <SiShadcnui />,
-      name: "shadcn/ui",
-      color: "",
-    },
-    {
-      icon: <SiBootstrap />,
-      name: "Bootstrap",
-      color: "group-hover:text-purple-600",
-    },
-    {
-      icon: <SiGithub />,
-      name: "GitHub",
-      color: "group-hover:text-purple-500",
-    },
-    {
-      icon: <SiGit />,
-      name: "Git",
-      color: "group-hover:text-orange-600",
-    },
-    {
-      icon: <FaFigma />,
-      name: "Figma",
-      color: "group-hover:text-red-500",
-    },
-    {
-      icon: <FaJava />,
-      name: "Java",
-      color: "group-hover:text-orange-500",
-    },
-    {
-      icon: <SiCplusplus />,
-      name: "C++",
-      color: "group-hover:text-blue-500",
-    },
-    {
-      icon: <FaStripe />,
-      name: "Stripe API",
-      color: "group-hover:text-purple-400",
-    },
-    {
-      icon: <SiOllama />,
-      name: "Ollama",
-      color: "",
-    },
-    {
-      icon: <SiGithubcopilot />,
-      name: "GitHub Copilot",
-      color: "group-hover:text-purple-500",
-    },
-    {
-      icon: <FaAws />,
-      name: "Amazon Web Services",
-      color: "group-hover:text-yellow-500",
-    },
-    {
-      icon: <SiVercel />,
-      name: "Vercel",
-      color: "",
-    },
-    {
-      icon: <SiArduino />,
-      name: "Arduino",
-      color: "group-hover:text-teal-400",
-    },
+    { name: "Python", logo: "/images/skills/python.svg" },
+    { name: "FastAPI", logo: "/images/skills/fastapi.svg" },
+    { name: "ReactJS", logo: "/images/skills/react.svg" },
+    { name: "Tailwind CSS", logo: "/images/skills/tailwind.svg" },
+    { name: "Framer Motion", logo: "/images/skills/framer-motion.svg" },
+    { name: "HTML", logo: "/images/skills/html.svg" },
+    { name: "CSS", logo: "/images/skills/css.svg" },
+    { name: "TypeScript", logo: "/images/skills/typescript.svg" },
+    { name: "NextJS", logo: "/images/skills/nextjs.svg" },
+    { name: "NodeJS", logo: "/images/skills/nodejs.svg" },
+    { name: "JavaScript", logo: "/images/skills/javascript.svg" },
+    { name: "PostgreSQL", logo: "/images/skills/postgresql.svg" },
+    { name: "Neon", logo: "/images/skills/neon.svg" },
+    { name: "Terraform", logo: "/images/skills/terraform.svg" },
+    { name: "shadcn/ui", logo: "/images/skills/shadcn.svg" },
+    { name: "Bootstrap", logo: "/images/skills/bootstrap.svg" },
+    { name: "GitHub", logo: "/images/skills/github.svg" },
+    { name: "Git", logo: "/images/skills/git.svg" },
+    { name: "GitHub Actions", logo: "/images/skills/github-actions.svg" },
+    { name: "Figma", logo: "/images/skills/figma.svg" },
+    { name: "Java", logo: "/images/skills/java.svg" },
+    { name: "C++", logo: "/images/skills/cplusplus.svg" },
+    { name: "Stripe API", logo: "/images/skills/stripe.svg" },
+    { name: "PostHog", logo: "/images/skills/posthog.svg" },
+    { name: "Resend", logo: "/images/skills/resend.svg" },
+    { name: "n8n", logo: "/images/skills/n8n.svg" },
+    { name: "Ollama", logo: "/images/skills/ollama.svg" },
+    { name: "GitHub Copilot", logo: "/images/skills/copilot.svg" },
+    { name: "Claude Code", logo: "/images/skills/claude.svg" },
+    { name: "AWS", logo: "/images/skills/aws.svg" },
+    { name: "Vercel", logo: "/images/skills/vercel.svg" },
+    { name: "Arduino", logo: "/images/skills/arduino.svg" },
   ],
 };
 
+/** Rounded square with the employer's mark; initials when there's no logo. */
+function CompanyLogo({ company, logo, url }: { company: string; logo?: { src: string; className: string }; url?: string }) {
+  const tile = (
+    <span
+      className={`relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line ${logo ? "bg-surface" : "bg-white"}`}
+    >
+      {logo ? (
+        <span className={`absolute inset-0 ${logo.className}`}>
+          <span className="relative block size-full">
+            <Image src={logo.src} alt={`${company} logo`} fill sizes="44px" className="object-contain" />
+          </span>
+        </span>
+      ) : (
+        <span className="text-xs font-semibold text-black" aria-hidden>
+          {company
+            .split(" ")
+            .slice(0, 2)
+            .map((w) => w[0])
+            .join("")}
+        </span>
+      )}
+    </span>
+  );
+  if (!url) return tile;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${company} website`}
+      className="rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+    >
+      {tile}
+    </a>
+  );
+}
+
+function Section({ title, children, delay = 0 }: { title: string; children: React.ReactNode; delay?: number }) {
+  return (
+    <Reveal delay={delay} as="section" className="border-t border-line pt-6">
+      <h2 className="text-sm text-fg-2">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </Reveal>
+  );
+}
+
 const Resume = () => {
   return (
-    <div className="min-h-[80hv] flex items-center justify-center py-12 xl-py-0 text-yellow">
-      <div className="container mx-auto p-10 rounded-2xl">
-        <Tabs
-          defaultValue="experience"
-          className="flex flex-col xl:flex-row gap-[60px]"
-        >
-          <TabsList className="flex flex-col w-full max-w-[380px] mx-auto xl:mx-0 gap-6">
-            <TabsTrigger value="experience">Experience</TabsTrigger>
-            <TabsTrigger value="education">Education</TabsTrigger>
-            <TabsTrigger value="skills">Skills</TabsTrigger>
-            <TabsTrigger value="about">About Me</TabsTrigger>
-          </TabsList>
+    <div className="container mx-auto grid gap-12 pt-14 pb-20 lg:grid-cols-[300px_1fr] xl:gap-20 xl:pt-20 xl:pb-28">
+      <Reveal className="lg:sticky lg:top-10 lg:self-start">
+        <div className="relative aspect-square w-full max-w-[300px] overflow-hidden rounded-xl border border-line bg-surface">
+          <Image src="/images/luke-headshot.png" alt="Luke Baber" fill sizes="300px" className="object-cover object-top grayscale" />
+        </div>
+        <h1 className="mt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white">Luke Baber</h1>
+        <dl className="mt-6 flex flex-col gap-2 text-sm">
+          {[
+            ["Location", CONTACT.location],
+            ["Email", CONTACT.email],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
+              <dt className="text-fg-3">{k}</dt>
+              <dd className="truncate text-white/90">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <Button asChild size="xl" className="mt-8 w-full">
+          <a href="/files/resume_lukebaber_2025.pdf" download target="_blank">
+            Download CV
+            <FiDownload />
+          </a>
+        </Button>
+      </Reveal>
 
-          {/* Content */}
-          <div>
-            {/* Experience */}
-            <TabsContent value="experience" className="w-full">
-              <div className="flex flex-col gap-[30px] text-center xl:text-left">
-                <h3 className="text-4xl font-bold">{experience.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {experience.description}
-                </p>
-                <ScrollArea className="h-[400px]">
-                  <ul className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
-                    {experience.items.map((item, index) => {
-                      return (
-                        <li
-                          key={index}
-                          className="h-[184px] py-6 px-10 rounded-xl flex flex-col justify-center items-center lg:items-start gap-1"
-                        >
-                          <span>{item.duration}</span>
-                          <h3 className="text-xl max-w-[260px] min-h-[60px] text-center lg:text-left">
-                            {item.position}
-                          </h3>
-                          <div className="flex flex-row items-center">
-                            <FaDotCircle className="text-accent text-sm mr-[5px]" />
-                            <p className="text-white/60">{item.company}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* Education */}
-            <TabsContent value="education" className="w-full">
-              <div className="flex flex-col gap-[30px] text-center xl:text-left">
-                <h3 className="text-4xl font-bold">{education.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {education.description}
-                </p>
-                <ScrollArea className="h-[400px]">
-                  <ul className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
-                    {education.items.map((item, index) => {
-                      return (
-                        <li
-                          key={index}
-                          className="bg-[#232329] h-[184px] py-6 px-10 rounded-xl flex flex-col justify-center items-center lg:items-start gap-1"
-                        >
-                          <span>{item.duration}</span>
-                          <h3 className="text-xl max-w-[260px] min-h-[60px] text-center lg:text-left">
-                            {item.degree}
-                          </h3>
-                          <div>
-                            <span className="w-[6px] h-[6px] rounded-full bg-accent"></span>
-                            <p className="text-white/60">{item.institution}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* Skills */}
-            <TabsContent value="skills" className="w-full h-full">
-              <div className="flex flex-col gap-[30px">
-                <div className="flex flex-col gap-[30px] text-center xl:text-left mb-5">
-                  <h3 className="text-4xl font-bold">{skills.title}</h3>
-                  <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                    {skills.description}
-                  </p>
+      <div className="flex flex-col gap-12">
+        <Section title="Experience">
+          <ol className="flex flex-col">
+            {experience.items.map((item) => (
+              <li
+                key={item.company}
+                className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
+              >
+                <CompanyLogo company={item.company} logo={item.logo} url={item.url} />
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium text-white">{item.position}</p>
+                  <p className="text-sm text-fg-2">{item.company}</p>
                 </div>
-                <ScrollArea className="relative h-[400px] px-3">
-                  <div className="absolute bottom-0 w-full h-[20px] z- bg-gradient-to-b from-transparent to-background" />
-                  <div className="absolute top-0 w-full h-[20px] z-50 bg-gradient-to-t from-transparent to-background" />
-                  <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:gap-[30px]">
-                    {skills.items.map((skill, index) => {
-                      return (
-                        <li key={index} className="flex items-center gap-2">
-                          <TooltipProvider delayDuration={100}>
-                            <Tooltip>
-                              <TooltipTrigger className="w-full mt-3 h-[125px] rounded-xl flex justify-center items-center group aspect-square">
-                                <div
-                                  className={`text-6xl ${skill.color} transition-all duration-300`}
-                                >
-                                  {skill.icon}
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="capitalize z-50">{skill.name}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ScrollArea>
-              </div>
-            </TabsContent>
-            {/* About */}
-            <TabsContent value="about" className="w-full text-center">
-              <div className="flex flex-col gap-[30px]">
-                <h3 className="text-4xl font-bold">{about.title}</h3>
-                <p className="max-w-[600px] text-white/60 mx-auto xl:mx-0">
-                  {about.description}
-                </p>
-                <ul className="grid grid-cols-1 xl:grid-cols-2 gap-y-6 max-w-[620px] mx-auto xl:mx-0">
-                  {about.info.map((item, index) => {
-                    return (
-                      <li key={index} className="flex flex-row gap-2">
-                        <span className="text-white/60">{item.fieldName}:</span>
-                        <span className="text-xl">{item.fieldValue}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </TabsContent>
-          </div>
-        </Tabs>
+                <p className="col-start-2 text-sm tabular-nums text-fg-3 sm:col-start-auto sm:text-right">{item.duration}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title="Education" delay={0.05}>
+          <ol className="flex flex-col">
+            {education.items.map((item) => (
+              <li
+                key={item.institution}
+                className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
+              >
+                <CompanyLogo company={item.institution} logo={item.logo} url={item.url} />
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium text-white">{item.degree}</p>
+                  <p className="text-sm text-fg-2">{item.institution}</p>
+                </div>
+                <p className="col-start-2 text-sm tabular-nums text-fg-3 sm:col-start-auto sm:text-right">{item.duration}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title="Skills" delay={0.1}>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+            {skills.items.map((skill) => (
+              <li
+                key={skill.name}
+                className="group flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-3 text-[13px] text-fg-2 sm:px-3.5 sm:py-3.5 sm:text-[15px] lg:text-sm xl:text-[15px] transition-colors hover:border-line-strong hover:text-white"
+              >
+                {/* Grayscale at rest, the brand's own colours on hover. */}
+                <img
+                  src={skill.logo}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-5 shrink-0 object-contain opacity-60 sm:size-6 grayscale transition-[filter,opacity] duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+                />
+                <span className="truncate">{skill.name}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
       </div>
     </div>
   );

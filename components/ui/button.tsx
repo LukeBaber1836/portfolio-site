@@ -17,13 +17,6 @@ const buttonVariants = cva(
         ghost: "text-white/70 hover:bg-white/[0.06] hover:text-white",
         destructive: "bg-danger/10 text-danger hover:bg-danger/20",
         link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
-        // Marketing-site variants (claymorphic brand look) — don't use in the app shells.
-        brand:
-          "clay-glow rounded-full text-black bg-gradient-to-bl from-gold-d1 via-gold-l1 to-gold-d2 transition-all duration-300",
-        goldOutline:
-          "clay-glow rounded-full border border-accent bg-transparent text-accent hover:text-primary-foreground hover:bg-gradient-to-br hover:from-gold-d1 hover:via-gold-l1 hover:to-gold-d2 transition-all duration-300 ease-in-out",
-        iconOutline:
-          "clay-glow rounded-full border border-accent bg-transparent text-accent hover:text-primary-foreground hover:bg-gradient-to-tr hover:from-gold-d1 hover:via-gold-l1 hover:to-gold-d2 transition-all duration-300 ease-in-out",
       },
       effect: {
         expandIcon: "group gap-0 relative",
@@ -50,14 +43,10 @@ const buttonVariants = cva(
         lg: "h-10 px-5",
         icon: "size-9",
         "icon-sm": "size-8",
+        // Marketing hero / section CTAs.
+        xl: "h-11 px-5 text-[15px] [&_svg]:size-4",
       },
     },
-    // Marketing variants keep their original size/type scale.
-    compoundVariants: [
-      { variant: ["brand", "goldOutline", "iconOutline"], className: "text-base" },
-      { variant: ["brand", "goldOutline", "iconOutline"], size: "default", className: "h-10 px-5 py-2" },
-      { variant: ["brand", "goldOutline", "iconOutline"], size: "icon", className: "size-10" },
-    ],
     defaultVariants: {
       variant: "default",
       size: "default",

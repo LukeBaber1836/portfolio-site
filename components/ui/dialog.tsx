@@ -70,7 +70,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-3.5 right-3.5 flex size-7 cursor-pointer items-center justify-center rounded-md text-fg-3 transition-colors hover:bg-white/[0.06] hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="absolute top-3.5 right-3.5 z-10 flex size-7 cursor-pointer items-center justify-center rounded-md border border-white/[0.08] bg-popover text-fg-2 shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-colors hover:bg-[color-mix(in_oklab,var(--color-popover),white_8%)] hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>

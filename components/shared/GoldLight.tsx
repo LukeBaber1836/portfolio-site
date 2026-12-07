@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const SELECTOR = '[class*="gold-brushed"], [class*="gold-ring"], [class*="gold-outline"], [class*="gold-bar"]';
+const SELECTOR = '[class*="gold-brushed"], [class*="gold-ring"], [class*="gold-outline"], [class*="gold-bar"], [class*="gold-text"], [class*="gold-shimmer"]';
 // Time constants (ms) for the exponential ease: frame-rate independent, so it feels
 // the same at 60Hz and 144Hz. The rim angle is deliberately slower than the glare.
 const TAU_POS = 140;
