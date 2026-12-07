@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import { BsGithub } from "react-icons/bs";
+import { BsGithub, BsLinkedin, BsYoutube } from "react-icons/bs";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -167,12 +167,32 @@ const Work = () => {
                     </DialogContent>
                   </Dialog>
                 )}
-                {project.github && (
-                  <Button asChild variant="outline" size="icon" className="size-11">
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} on GitHub`}>
-                      <BsGithub />
-                    </a>
-                  </Button>
+                {/* Elsewhere links, joined into one segmented group. */}
+                {(project.github || project.linkedin || project.youtube) && (
+                  <div className="flex">
+                    {(
+                      [
+                        [project.github, "GitHub", BsGithub],
+                        [project.linkedin, "LinkedIn", BsLinkedin],
+                        [project.youtube, "YouTube", BsYoutube],
+                      ] as const
+                    ).map(
+                      ([href, site, Icon]) =>
+                        href && (
+                          <Button
+                            key={site}
+                            asChild
+                            variant="outline"
+                            size="icon"
+                            className="-ml-px size-11 rounded-none first:ml-0 first:rounded-l-md last:rounded-r-md hover:z-10 focus-visible:z-10"
+                          >
+                            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} on ${site}`}>
+                              <Icon />
+                            </a>
+                          </Button>
+                        ),
+                    )}
+                  </div>
                 )}
               </div>
             </div>

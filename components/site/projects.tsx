@@ -38,6 +38,8 @@ export type Project = {
   mobile: string;
   live: string;
   github?: string;
+  linkedin?: string;
+  youtube?: string;
   story?: { title: string; body: React.ReactNode };
 };
 
@@ -120,6 +122,8 @@ export const PROJECTS: Project[] = [
     mobile: "/images/work/poly-hammer-mobile.webp",
     live: "https://www.polyhammer.com/",
     github: "https://github.com/poly-hammer",
+    linkedin: "https://www.linkedin.com/company/poly-hammer",
+    youtube: "https://www.youtube.com/@poly-hammer",
     story: {
       title: "My role at Poly Hammer",
       body: (
