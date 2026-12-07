@@ -209,7 +209,9 @@ const skills = {
 /** Rounded square with the employer's mark; initials when there's no logo. */
 function CompanyLogo({ company, logo, url }: { company: string; logo?: { src: string; className: string }; url?: string }) {
   const tile = (
-    <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-surface">
+    <span
+      className={`relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line ${logo ? "bg-surface" : "bg-white"}`}
+    >
       {logo ? (
         <span className={`absolute inset-0 ${logo.className}`}>
           <span className="relative block size-full">
@@ -217,7 +219,7 @@ function CompanyLogo({ company, logo, url }: { company: string; logo?: { src: st
           </span>
         </span>
       ) : (
-        <span className="text-xs font-semibold text-fg-2" aria-hidden>
+        <span className="text-xs font-semibold text-black" aria-hidden>
           {company
             .split(" ")
             .slice(0, 2)

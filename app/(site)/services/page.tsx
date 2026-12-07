@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { FinalCTA } from "@/components/site/FinalCTA";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionIntro } from "@/components/site/SectionIntro";
 import { ServiceFaq } from "@/components/site/ServiceFaq";
@@ -46,7 +42,6 @@ const PRIMARY = [
     id: "3d",
     number: "03",
     title: "3D modelling & printing",
-    cta: "Talk about a 3D project",
     pitch: "From an idea to a part in your hand.",
     included: [
       ["Custom models", "Precise, print-ready CAD from a sketch or spec."],
@@ -70,12 +65,6 @@ export default function Services() {
               <p className="text-sm tabular-nums text-fg-3">{s.number}</p>
               <h2 className="mt-3 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white xl:text-[44px]">{s.title}</h2>
               <p className="mt-4 text-lg leading-8 text-fg-2">{s.pitch}</p>
-              <Button asChild variant="outlineGold" size="xl" className="mt-8">
-                <Link href="/contact">
-                  {"cta" in s ? s.cta : `Talk about ${s.title.toLowerCase()}`}
-                  <ArrowRight />
-                </Link>
-              </Button>
             </Reveal>
 
             <div className="flex flex-col gap-6">
@@ -118,7 +107,6 @@ export default function Services() {
         </div>
       </section>
 
-      <FinalCTA />
     </>
   );
 }

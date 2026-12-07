@@ -58,7 +58,7 @@ const Contact = () => {
   return (
     <div className="container mx-auto grid gap-12 pt-14 pb-20 lg:grid-cols-[0.8fr_1.2fr] xl:gap-20 xl:pt-20 xl:pb-28">
       <div className="flex flex-col">
-        <SectionIntro as="h1" label="Contact" title="Let's work together." lede="Tell me what you need. I'll reply personally." />
+        <SectionIntro as="h1" title="Let's work together." />
 
         <ul className="mt-10 flex flex-col border-t border-line">
           {INFO.map(({ icon: Icon, label, value, href, copy }) => (

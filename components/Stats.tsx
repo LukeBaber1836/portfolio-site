@@ -31,7 +31,7 @@ const Stats = () => {
 
   const stats = [
     {
-      num: calculateYears("2023-01-01"),
+      num: calculateYears("2022-06-01"), // from the Dematic internship
       text: "Years of Experience",
     },
     {
