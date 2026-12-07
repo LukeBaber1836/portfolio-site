@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormField, TextArea, TextInput } from "@/components/shared/FormField";
 import { FieldSelect, FieldSelectItem } from "@/components/shared/FieldSelect";
 import { SuccessCheck } from "@/components/shared/SuccessCheck";
-import { CopyEmailButton } from "@/components/site/CopyEmailButton";
+import { CopyValueButton } from "@/components/site/CopyValueButton";
 import { CONTACT } from "@/components/site/contact-info";
 import { SectionIntro } from "@/components/site/SectionIntro";
 
@@ -21,8 +21,8 @@ const SERVICES = [
 ];
 
 const INFO = [
-  { icon: Mail, label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}` },
-  { icon: Phone, label: "Phone", value: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/-/g, "")}` },
+  { icon: Mail, label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, copy: true },
+  { icon: Phone, label: "Phone", value: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/-/g, "")}`, copy: true },
   { icon: MapPin, label: "Location", value: CONTACT.location },
 ];
 
@@ -61,8 +61,8 @@ const Contact = () => {
         <SectionIntro as="h1" label="Contact" title="Let's work together." lede="Tell me what you need. I'll reply personally." />
 
         <ul className="mt-10 flex flex-col border-t border-line">
-          {INFO.map(({ icon: Icon, label, value, href }) => (
-            <li key={label} className="flex items-center gap-4 border-b border-line py-4">
+          {INFO.map(({ icon: Icon, label, value, href, copy }) => (
+            <li key={label} className="flex min-h-[57px] items-center gap-4 border-b border-line py-3">
               <Icon className="size-4 shrink-0 text-fg-3" aria-hidden />
               <span className="w-20 shrink-0 text-sm text-fg-3">{label}</span>
               {href ? (
@@ -72,10 +72,10 @@ const Contact = () => {
               ) : (
                 <span className="truncate text-sm text-white">{value}</span>
               )}
+              {copy && <CopyValueButton value={value} label={label} className="-mr-1.5 ml-auto" />}
             </li>
           ))}
         </ul>
-        <CopyEmailButton className="mt-6 w-fit" />
       </div>
 
       <div className="rounded-xl border border-line bg-surface p-5 sm:p-8">
