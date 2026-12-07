@@ -99,11 +99,8 @@ const Work = () => {
             <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name}`} className="block">
               <DeviceShowcase
                 name={project.name}
-                url={project.live}
                 desktop={project.desktop}
                 mobile={project.mobile}
-                accent={project.accent}
-                preload={index === 0}
               />
             </a>
 

@@ -36,8 +36,6 @@ export type Project = {
   /** Live-site captures for DeviceShowcase (public/images/work). */
   desktop: string;
   mobile: string;
-  /** Brand colour, tints the showcase stage. */
-  accent: string;
   live: string;
   github?: string;
   story?: { title: string; body: React.ReactNode };
@@ -53,7 +51,6 @@ export const PROJECTS: Project[] = [
     stack: ["Next.js", "TypeScript", "Python", "FastAPI", "Tailwind CSS"],
     desktop: "/images/work/cloud-slicer-desktop.webp",
     mobile: "/images/work/cloud-slicer-mobile.webp",
-    accent: "#d4d4d8",
     live: "https://www.cloudslicer3d.com/",
     github: "https://github.com/Cloud-Slicer",
     story: {
@@ -99,7 +96,6 @@ export const PROJECTS: Project[] = [
     stack: ["Next.js", "Vercel"],
     desktop: "/images/work/saken-pressure-wash-desktop.webp",
     mobile: "/images/work/saken-pressure-wash-mobile.webp",
-    accent: "#f29a3a",
     live: "https://www.sakenpressurewash.com/",
   },
   {
@@ -111,7 +107,6 @@ export const PROJECTS: Project[] = [
     stack: ["Next.js", "Vercel"],
     desktop: "/images/work/landmark-aesthetics-desktop.webp",
     mobile: "/images/work/landmark-aesthetics-mobile.webp",
-    accent: "#4f7a58",
     live: "https://www.landmarkaesthetics.net/",
   },
   {
@@ -123,7 +118,6 @@ export const PROJECTS: Project[] = [
     stack: ["Next.js", "TypeScript", "Python", "FastAPI", "Stripe", "Terraform", "GitHub Actions"],
     desktop: "/images/work/poly-hammer-desktop.webp",
     mobile: "/images/work/poly-hammer-mobile.webp",
-    accent: "#e5b93a",
     live: "https://www.polyhammer.com/",
     github: "https://github.com/poly-hammer",
     story: {
@@ -163,7 +157,6 @@ export const PROJECTS: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     desktop: "/images/work/cowgirl-beef-desktop.webp",
     mobile: "/images/work/cowgirl-beef-mobile.webp",
-    accent: "#9b2f24",
     live: "https://cowgirl-beef.vercel.app/",
     github: "https://github.com/LukeBaber1836/cowgirl_beef",
     story: {
