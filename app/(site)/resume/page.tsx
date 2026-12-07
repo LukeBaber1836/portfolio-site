@@ -45,18 +45,21 @@ const experience = {
   items: [
     {
       company: "PostHog",
+      url: "https://posthog.com",
       logo: { src: "/images/logos/posthog.svg", className: "" },
       position: "Technical Customer Success Manager",
       duration: "June, 2026 - Present",
     },
     {
       company: "IBM",
+      url: "https://www.ibm.com",
       logo: { src: "/images/logos/ibm.svg", className: "bg-white p-1.5" },
       position: "Technical Sales Engineer",
       duration: "July, 2023 - May, 2025",
     },
     {
       company: "Dematic",
+      url: "https://www.dematic.com",
       logo: { src: "/images/logos/dematic.png", className: "bg-white p-1" },
       position: "Controls Engineer Intern",
       duration: "Summer of 2022",
@@ -68,6 +71,7 @@ const experience = {
     },
     {
       company: "Chick-fil-A",
+      url: "https://www.chick-fil-a.com",
       logo: { src: "/images/logos/chick-fil-a.png", className: "bg-white p-1" },
       position: "Team Member",
       duration: "May 2017 - August, 2019",
@@ -199,8 +203,8 @@ const skills = {
 };
 
 /** Rounded square with the employer's mark; initials when there's no logo. */
-function CompanyLogo({ company, logo }: { company: string; logo?: { src: string; className: string } }) {
-  return (
+function CompanyLogo({ company, logo, url }: { company: string; logo?: { src: string; className: string }; url?: string }) {
+  const tile = (
     <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-surface">
       {logo ? (
         <span className={`absolute inset-0 ${logo.className}`}>
@@ -219,6 +223,18 @@ function CompanyLogo({ company, logo }: { company: string; logo?: { src: string;
       )}
     </span>
   );
+  if (!url) return tile;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${company} website`}
+      className="rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+    >
+      {tile}
+    </a>
+  );
 }
 
 function Section({ title, children, delay = 0 }: { title: string; children: React.ReactNode; delay?: number }) {
@@ -234,11 +250,10 @@ const Resume = () => {
   return (
     <div className="container mx-auto grid gap-12 pt-14 pb-20 lg:grid-cols-[300px_1fr] xl:gap-20 xl:pt-20 xl:pb-28">
       <Reveal className="lg:sticky lg:top-10 lg:self-start">
-        <div className="relative size-24 overflow-hidden rounded-xl border border-line bg-surface">
-          <Image src="/images/luke-headshot.png" alt="Luke Baber" fill sizes="96px" className="object-cover object-top grayscale" />
+        <div className="relative aspect-square w-full max-w-[300px] overflow-hidden rounded-xl border border-line bg-surface">
+          <Image src="/images/luke-headshot.png" alt="Luke Baber" fill sizes="300px" className="object-cover object-top grayscale" />
         </div>
         <h1 className="mt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white">Luke Baber</h1>
-        <p className="mt-2 text-sm leading-6 text-fg-2">Engineer. Websites and automation.</p>
         <dl className="mt-6 flex flex-col gap-2 text-sm">
           {[
             ["Location", CONTACT.location],
@@ -267,7 +282,7 @@ const Resume = () => {
                 key={item.company}
                 className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
               >
-                <CompanyLogo company={item.company} logo={item.logo} />
+                <CompanyLogo company={item.company} logo={item.logo} url={item.url} />
                 <div className="min-w-0">
                   <p className="text-[15px] font-medium text-white">{item.position}</p>
                   <p className="text-sm text-fg-2">{item.company}</p>

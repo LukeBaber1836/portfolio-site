@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { BsGithub } from "react-icons/bs";
@@ -8,16 +9,36 @@ import { BsGithub } from "react-icons/bs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DeviceShowcase } from "@/components/site/DeviceShowcase";
-import { FinalCTA } from "@/components/site/FinalCTA";
-import { SectionIntro } from "@/components/site/SectionIntro";
 import { PROJECTS } from "@/components/site/projects";
-import { cn } from "@/lib/utils";
+import { MacOSDock } from "@/components/ui/mac-os-dock";
+
+const DOCK_APPS = PROJECTS.map((p) => ({ id: p.id, name: p.name, icon: `/images/work/icons/${p.id}.png` }));
+
+const noop = () => () => {};
+
+/** Load and decode a project's screenshots; resolves even on error so a switch never hangs. */
+const decoded = new Map<string, Promise<void>>();
+function decodeProject(i: number) {
+  const p = PROJECTS[i];
+  const key = p.id;
+  if (!decoded.has(key)) {
+    const load = (src: string) => {
+      const img = new window.Image();
+      img.src = src;
+      return img.decode().catch(() => undefined);
+    };
+    decoded.set(key, Promise.all([load(p.desktop), load(p.mobile)]).then(() => undefined));
+  }
+  return decoded.get(key)!;
+}
 
 const Work = () => {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const project = PROJECTS[index];
+  // The dock is portalled to <body>: the route template animates `filter`, which would
+  // make `position: fixed` resolve against the template instead of the viewport.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
 
   // Deep links from elsewhere on the site: /work#cloud-slicer
   useEffect(() => {
@@ -30,71 +51,65 @@ const Work = () => {
     return () => window.removeEventListener("hashchange", pick);
   }, []);
 
+  // Warm every project's screenshots once the page is up.
+  useEffect(() => {
+    PROJECTS.forEach((_, i) => decodeProject(i));
+  }, []);
+
+  // Swap only once the target's images are decoded (capped, so a slow network still switches).
+  const pending = useRef(0);
+  const [dir, setDir] = useState(0); // -1 previous, 1 next: which way the panel slides
   const select = (i: number) => {
-    setIndex(i);
+    if (i < 0 || i === index) return;
+    const n = PROJECTS.length;
+    setDir(((i - index + n) % n) <= n / 2 ? 1 : -1);
     window.history.replaceState(null, "", `#${PROJECTS[i].id}`);
+    const ticket = ++pending.current;
+    Promise.race([decodeProject(i), new Promise((r) => setTimeout(r, 600))]).then(() => {
+      if (ticket === pending.current) setIndex(i);
+    });
   };
 
-  const onKeyDown = (e: React.KeyboardEvent, i: number) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
+  // Swipe the project sideways (touch) to step through, like flicking between apps.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return; // a scroll, not a swipe
     const n = PROJECTS.length;
-    const next = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
-    select(next);
-    tabs.current[next]?.focus();
+    select((index + (dx < 0 ? 1 : -1) + n) % n);
   };
 
   return (
     <>
-      <section className="container mx-auto pt-14 pb-20 xl:pt-20 xl:pb-28">
-        <SectionIntro as="h1" label="Work" title="Selected projects." />
+      {/* Fills the screen under the header; bottom padding keeps content clear of the dock. */}
+      <section className="container mx-auto flex flex-1 flex-col justify-center overflow-x-clip pt-4 pb-32 xl:pb-40">
+        <h1 className="sr-only">Work</h1>
 
-        <div role="tablist" aria-label="Projects" className="mt-10 flex gap-2 overflow-x-auto border-b border-line pb-4 scrollbar-hide">
-          {PROJECTS.map((p, i) => {
-            const active = i === index;
-            return (
-              <button
-                key={p.id}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                role="tab"
-                id={`tab-${p.id}`}
-                aria-selected={active}
-                aria-controls="project-panel"
-                tabIndex={active ? 0 : -1}
-                onClick={() => select(i)}
-                onKeyDown={(e) => onKeyDown(e, i)}
-                className={cn(
-                  "flex shrink-0 cursor-pointer items-center gap-2.5 rounded-md border py-1.5 pr-3.5 pl-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
-                  active ? "border-line-strong bg-white/[0.05] text-white" : "border-transparent text-fg-2 hover:text-white",
-                )}
-              >
-                <span
-                  className={cn(
-                    "grid size-6 place-items-center rounded-[5px] text-[11px] tabular-nums",
-                    active ? "gold-brushed text-background" : "bg-white/[0.06] text-fg-2",
-                  )}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {p.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.article
             key={project.id}
             id="project-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${project.id}`}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(3px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            aria-live="polite"
+            custom={dir}
+            variants={{
+              enter: (d: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 24, filter: "blur(3px)" }),
+              center: { opacity: 1, x: 0, filter: "blur(0px)" },
+              exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * -16, transition: { duration: 0.15 } }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] xl:gap-12"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            className="grid touch-pan-y items-center gap-8 lg:grid-cols-[1.25fr_1fr] xl:gap-12"
           >
             <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name}`} className="block">
               <DeviceShowcase
@@ -139,13 +154,16 @@ const Work = () => {
                         Read the story
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto scrollbar-subtle sm:p-8">
+                    {/* Scrolls inside, so the close button stays put at the top. */}
+                    <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col overflow-hidden p-0 sm:max-w-2xl">
+                      <div className="overflow-y-auto p-5 scrollbar-subtle sm:p-8">
                       <DialogHeader>
                         <p className="text-xs text-fg-3">{project.kind}</p>
                         <DialogTitle className="text-2xl tracking-tight">{project.story.title}</DialogTitle>
                         <DialogDescription className="sr-only">{project.summary}</DialogDescription>
                       </DialogHeader>
                       <div className="mt-2 flex flex-col gap-5 text-[15px] leading-7 text-fg-2">{project.story.body}</div>
+                      </div>
                     </DialogContent>
                   </Dialog>
                 )}
@@ -160,9 +178,28 @@ const Work = () => {
             </div>
           </motion.article>
         </AnimatePresence>
+
+        {mounted &&
+          createPortal(
+            <motion.div
+              initial={{ opacity: 0, y: reduced ? 0 : 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center overflow-x-clip pt-12 pb-[env(safe-area-inset-bottom)] xl:bottom-6"
+            >
+              <MacOSDock
+                aria-label="Projects"
+                className="pointer-events-auto"
+                apps={DOCK_APPS}
+                onAppClick={(id) => select(PROJECTS.findIndex((p) => p.id === id))}
+                openApps={[project.id]}
+                activeApp={project.id}
+              />
+            </motion.div>,
+            document.body,
+          )}
       </section>
 
-      <FinalCTA />
     </>
   );
 };

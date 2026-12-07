@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Box, Code2, Layers, Printer } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FinalCTA } from "@/components/site/FinalCTA";
@@ -10,7 +10,7 @@ import { ServiceFaq } from "@/components/site/ServiceFaq";
 
 export const metadata: Metadata = {
   title: "Services · Luke Baber",
-  description: "Custom websites and business automation for small businesses, plus apps, UI/UX design and 3D modelling.",
+  description: "Custom websites, business automation, and 3D modelling and printing for small businesses.",
 };
 
 const PRIMARY = [
@@ -42,13 +42,21 @@ const PRIMARY = [
     fitLabel: "Tools I work with",
     fit: ["n8n", "Python", "Stripe", "Google Workspace", "Your CRM"],
   },
-];
-
-const MORE = [
-  { icon: Code2, title: "App development", body: "Reliable cross-platform apps." },
-  { icon: Layers, title: "UI/UX design", body: "Interfaces people enjoy using." },
-  { icon: Box, title: "3D modelling", body: "Precise, print-ready models." },
-  { icon: Printer, title: "3D printing", body: "From file to finished part." },
+  {
+    id: "3d",
+    number: "03",
+    title: "3D modelling & printing",
+    cta: "Talk about a 3D project",
+    pitch: "From an idea to a part in your hand.",
+    included: [
+      ["Custom models", "Precise, print-ready CAD from a sketch or spec."],
+      ["Prototypes", "Check fit and function before you commit."],
+      ["Printing", "From file to finished part."],
+      ["Replacement parts", "Broken or discontinued pieces, remade."],
+    ],
+    fitLabel: "Good fit for",
+    fit: ["Inventors", "Small manufacturers", "Product launches", "Hobbyists"],
+  },
 ];
 
 export default function Services() {
@@ -64,7 +72,7 @@ export default function Services() {
               <p className="mt-4 text-lg leading-8 text-fg-2">{s.pitch}</p>
               <Button asChild variant="outlineGold" size="xl" className="mt-8">
                 <Link href="/contact">
-                  Talk about {s.title.toLowerCase()}
+                  {"cta" in s ? s.cta : `Talk about ${s.title.toLowerCase()}`}
                   <ArrowRight />
                 </Link>
               </Button>
@@ -98,26 +106,6 @@ export default function Services() {
           </div>
         </section>
       ))}
-
-      <section id="more" className="scroll-mt-20 border-t border-line">
-        <div className="container mx-auto py-16 xl:py-24">
-          <Reveal>
-            <SectionIntro
-              label="03 · Everything else"
-              title="And a few other things."
-            />
-          </Reveal>
-          <div className="mt-10 grid overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-2 lg:grid-cols-4 [&>*]:border-line max-sm:[&>*:not(:last-child)]:border-b sm:max-lg:[&>*:nth-child(odd)]:border-r sm:max-lg:[&>*:nth-child(-n+2)]:border-b lg:[&>*:not(:last-child)]:border-r">
-            {MORE.map(({ icon: Icon, title, body }, i) => (
-              <Reveal key={title} delay={i * 0.05} className="p-5 sm:p-6">
-                <Icon className="size-4 text-fg-2" aria-hidden />
-                <h3 className="mt-4 text-[15px] font-medium text-white">{title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-fg-2">{body}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="border-t border-line">
         <div className="container mx-auto grid gap-10 py-16 lg:grid-cols-[0.85fr_1.15fr] xl:gap-16 xl:py-24">
