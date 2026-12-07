@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { BatteryFull, ChevronLeft, Ellipsis, Plus, RotateCw, Share, SignalHigh, Wifi } from "lucide-react";
 
 import { IPhoneMockup, iPhoneOuterSize } from "@/components/ui/iphone-mockup";
 import { MacbookPro } from "@/components/ui/macbook-pro";
@@ -18,11 +19,13 @@ const PHONE_SHARE = 0.2;
  */
 export function DeviceShowcase({
   name,
+  url,
   desktop,
   mobile,
   className,
 }: {
   name: string;
+  url: string;
   desktop: string;
   mobile: string;
   className?: string;
@@ -50,11 +53,62 @@ export function DeviceShowcase({
         className="absolute bottom-[1%] left-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2"
         style={{ width: PHONE.width * scale, height: PHONE.height * scale }}
       >
-        <IPhoneMockup model="15-pro" color="space-black" scale={scale} shadow="0 24px 50px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.3)">
-          <div className="relative flex-1">
+        <IPhoneMockup
+          model="15-pro"
+          color="space-black"
+          scale={scale}
+          safeArea={false}
+          screenBg="#0f0f11"
+          innerShadow={false}
+          shadow="0 24px 50px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.3)"
+        >
+          <MobileBrowser domain={new URL(url).hostname.replace(/^www\./, "")}>
             <Image src={mobile} alt={`${name} website on mobile`} fill sizes="200px" className="object-cover object-top" />
-          </div>
+          </MobileBrowser>
         </IPhoneMockup>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Mobile browser chrome inside the phone, in the phone's logical px (the mockup scales
+ * the whole thing): status bar around the island, address bar, the page, and the
+ * bottom toolbar above the home indicator.
+ */
+function MobileBrowser({ domain, children }: { domain: string; children: React.ReactNode }) {
+  const icon = { size: 24, strokeWidth: 1.75 };
+  return (
+    <div
+      className="flex h-full flex-col bg-[#0f0f11] text-[#d4d4d8]"
+      style={{ fontFamily: '-apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif' }}
+      aria-hidden
+    >
+      {/* status bar: time left, signal/wifi/battery right; the island sits between */}
+      <div className="flex h-[54px] shrink-0 items-center justify-between px-[34px] pt-[6px] text-white">
+        <span className="w-[70px] text-[17px] font-semibold tracking-tight">9:41</span>
+        <span className="flex w-[70px] items-center justify-end gap-[5px]">
+          <SignalHigh size={18} strokeWidth={2.5} />
+          <Wifi size={18} strokeWidth={2.5} />
+          <BatteryFull size={26} strokeWidth={1.75} />
+        </span>
+      </div>
+      {/* address bar */}
+      <div className="flex h-[56px] shrink-0 items-center px-[12px] pb-[8px]">
+        <div className="relative flex h-[44px] w-full items-center justify-center rounded-[12px] bg-[#232326]">
+          <span className="text-[17px] text-white">{domain}</span>
+          <RotateCw size={18} strokeWidth={2} className="absolute right-[14px] text-[#a1a1aa]" />
+        </div>
+      </div>
+      {/* page */}
+      <div className="relative flex-1 overflow-hidden bg-white">{children}</div>
+      {/* toolbar; bottom padding leaves room for the home indicator */}
+      <div className="flex h-[84px] shrink-0 items-start justify-around px-[8px] pt-[12px]">
+        <ChevronLeft {...icon} />
+        <Share {...icon} />
+        <Plus {...icon} />
+        <span className="grid size-[24px] place-items-center rounded-[5px] border-[1.75px] border-current text-[12px] font-semibold">1</span>
+        <Ellipsis {...icon} />
       </div>
     </div>
   );
