@@ -208,7 +208,7 @@ const Resume = () => {
     <div className="container mx-auto grid gap-12 pt-14 pb-20 lg:grid-cols-[300px_1fr] xl:gap-20 xl:pt-20 xl:pb-28">
       <Reveal className="lg:sticky lg:top-10 lg:self-start">
         <div className="relative size-24 overflow-hidden rounded-xl border border-line bg-surface">
-          <Image src="/images/headshot.png" alt="Luke Baber" fill sizes="96px" className="object-cover object-top grayscale" />
+          <Image src="/images/luke-headshot.png" alt="Luke Baber" fill sizes="96px" className="object-cover object-top grayscale" />
         </div>
         <h1 className="mt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-white">Luke Baber</h1>
         <p className="mt-2 text-sm leading-6 text-fg-2">Engineer. Websites and automation.</p>

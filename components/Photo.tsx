@@ -21,7 +21,7 @@ const Photo = ({ className }: { className?: string }) => {
         className="absolute inset-[1.2%] rounded-full mix-blend-lighten"
       >
         <Image
-          src="/images/headshot.png"
+          src="/images/luke-headshot.png"
           preload
           sizes="(min-width: 1200px) 50vh, 300px"
           fill
