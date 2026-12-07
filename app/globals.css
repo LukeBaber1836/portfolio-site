@@ -412,10 +412,11 @@
   }
 }
 
-/* Thin gold edge for big gold headings whose shine follows the pointer (GoldLight writes
-   --gx/--gnear). Put `data-text` with the same words on the element and the fill in a
-   child (<span class="gold-text">): a stroked copy sits right behind the fill, so only a
-   hairline shows outside each letter, and its bright band slides toward the pointer. */
+/* Thin gold edge for big gold headings. Put `data-text` with the same words on the
+   element and the fill in a child (<span class="gold-text">): a stroked copy sits right
+   behind the fill, so only a hairline shows outside each letter. Two comets of light
+   (BorderBeam-style conic sweep) sit on opposite sides of the word and turn to face the
+   pointer: GoldLight writes --ga (deg, eased) and --gnear (proximity). */
 @utility gold-shimmer-outline {
   position: relative;
   isolation: isolate;
@@ -430,22 +431,21 @@
     z-index: -1;
     pointer-events: none;
     -webkit-text-stroke: max(1.5px, 0.025em) transparent;
-    background-image: linear-gradient(
-      110deg,
-      #c9a14a 0%,
-      #e2bd63 40%,
-      #fff3cf 47%,
-      #ffffff 50%,
-      #fff3cf 53%,
-      #e2bd63 60%,
-      #c9a14a 100%
-    );
-    background-size: 300% 100%;
-    /* Band centre lands under the pointer: gx −1..1 maps across the word. */
-    background-position: calc(50% - var(--gx, -0.35) * 25%) 0;
+    background-image:
+      /* Period 50% = two comets 180deg apart; each head lands on --ga (tail trails it). */
+      repeating-conic-gradient(
+        from calc((var(--ga, 315) - 20) * 1deg) at 50% 50%,
+        transparent 0%,
+        rgb(255 246 220 / 0.25) 3%,
+        #fffaf0 5.5%,
+        transparent 7.5%,
+        transparent 50%
+      ),
+      linear-gradient(110deg, #b88f3f, #e2bd63 50%, #b88f3f);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    opacity: calc(0.6 + var(--gnear, 0) * 0.4);
+    opacity: calc(0.75 + var(--gnear, 0) * 0.25);
   }
 }
+
