@@ -13,7 +13,7 @@ const HeaderAuthButton = ({ className }: { className?: string }) => {
   const { data } = authClient.useSession();
   const user = data?.user as { role?: string | null } | undefined;
   const href = user ? (user.role === "admin" ? "/admin" : "/portal") : "/login";
-  const label = user ? (user.role === "admin" ? "Admin" : "Client portal") : "Client login";
+  const label = user ? (user.role === "admin" ? "Admin" : "Client portal") : "Login";
 
   return (
     <Button
