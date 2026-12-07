@@ -62,7 +62,6 @@ const Home = () => {
       <div className="pb-6 xl:pb-[6dvh]">
         <Stats />
       </div>
-      <p className="absolute right-3 bottom-1 text-[8px] text-white/40 min-[1800px]:text-[10px]">* squares map to GitHub Activity</p>
     </section>
   );
 };
