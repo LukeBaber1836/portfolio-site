@@ -419,26 +419,25 @@
 }
 
 /* Thin gold edge for big gold headings. Put `data-text` with the same words on the
-   element and the fill in a child (<span class="gold-text">): a stroked copy sits right
-   behind the fill, so only a hairline shows outside each letter. A spotlight (after
-   21st.dev's spotlight-card) lights the hairline and a blurred glow where the pointer is. */
+   element and the fill in a child (<span class="gold-text">). Behind the fill, a stroked
+   copy leaves a dim gold hairline outside each letter. In front, a sharp warm-white line
+   sits right on the letter edges, but only where the light falls: a specular glint on
+   polished metal, not a glow. The light follows the pointer anywhere on screen
+   (GoldLight's --gpx/--gpy, the pointer's position in this element's box, unclamped). */
 @utility gold-shimmer-outline {
-  /* The spotlight follows the pointer anywhere on screen (GoldLight's --gpx/--gpy:
-     its position in this element's box, unclamped). The centre is held near the
-     text, so the stretch of outline nearest the cursor always catches some light,
-     and --gnear makes it burn brighter as the cursor closes in. */
+  /* Light centre, held near the text so the nearest stretch of edge always catches it. */
   --spot-x: calc(clamp(-0.06, var(--gpx, 0.25), 1.06) * 100%);
   --spot-y: calc(clamp(-0.45, var(--gpy, 0.5), 1.45) * 100%);
-  --spot: radial-gradient(
-    circle max(180px, 3em) at var(--spot-x) var(--spot-y),
-    #fffaf0 0%,
-    #f7dc97 16%,
-    rgb(240 204 114 / 0.75) 34%,
-    rgb(226 189 99 / 0.25) 58%,
-    transparent 78%
-  );
   position: relative;
   isolation: isolate;
+
+  /* The face holds still as an even, rich gold (no pale band), so the light shows on
+     the edge rather than across the letters. */
+  & .gold-text {
+    background-image: linear-gradient(100deg, #c49a45 0%, #e2bb5f 35%, #edc86c 55%, #d6ad52 100%);
+    background-size: 100% 100%;
+    background-position: 0 0;
+  }
 
   &::before,
   &::after {
@@ -449,28 +448,36 @@
     inset: -0.1em;
     padding: 0.1em;
     pointer-events: none;
+  }
+
+  /* behind the fill: the dim gold hairline */
+  &::after {
+    z-index: -1;
+    -webkit-text-stroke: max(1.5px, 0.025em) transparent;
+    background-image: linear-gradient(110deg, rgb(184 143 63 / 0.6), rgb(226 189 99 / 0.75) 50%, rgb(184 143 63 / 0.6));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* the outline: a dim gold hairline everywhere, lit where the spotlight falls */
-  &::after {
-    z-index: -1;
-    -webkit-text-stroke: max(1.5px, 0.025em) transparent;
-    background-image:
-      var(--spot),
-      linear-gradient(110deg, rgb(184 143 63 / 0.55), rgb(226 189 99 / 0.7) 50%, rgb(184 143 63 / 0.55));
-    opacity: calc(0.8 + var(--gnear, 0) * 0.2);
-  }
-
-  /* the glow: a thicker, blurred copy of the lit part only */
+  /* in front: the glint. A solid stroke on the glyph edge (no fill), masked to the
+     light so it fades out along the edge; it never blurs, only gets brighter as the
+     cursor comes closer. */
   &::before {
-    z-index: -2;
-    -webkit-text-stroke: max(4px, 0.07em) transparent;
-    background-image: var(--spot);
-    filter: blur(max(4px, 0.06em));
-    opacity: calc(0.6 + var(--gnear, 0) * 0.4);
+    z-index: 1;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: max(1.25px, 0.018em) #fff;
+    --glint: radial-gradient(
+      circle max(200px, 3.2em) at var(--spot-x) var(--spot-y),
+      #000 0%,
+      rgb(0 0 0 / 0.85) 16%,
+      rgb(0 0 0 / 0.35) 36%,
+      transparent 58%
+    );
+    -webkit-mask-image: var(--glint);
+    mask-image: var(--glint);
+    opacity: calc(0.85 + var(--gnear, 0) * 0.15);
   }
 }
 

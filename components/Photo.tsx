@@ -66,10 +66,14 @@ const Photo = ({ className }: { className?: string }) => {
   const group = useRef<SVGGElement>(null);
   const shimmer = useRef<SVGLinearGradientElement>(null);
   const paths = useRef<(SVGPathElement | null)[]>([]);
+  const cores = useRef<(SVGPathElement | null)[]>([]);
 
   useEffect(() => {
     const draw = (t: number, spin: number) => {
-      frame(t, spin).forEach((d, i) => paths.current[i]?.setAttribute("d", d));
+      frame(t, spin).forEach((d, i) => {
+        paths.current[i]?.setAttribute("d", d);
+        cores.current[i]?.setAttribute("d", d);
+      });
       group.current?.setAttribute("opacity", String(smoothstep(FAN_START, FAN_START + 0.3, t)));
       shimmer.current?.setAttribute("gradientTransform", `rotate(${(t * SHIMMER).toFixed(2)} ${C} ${C})`);
     };
@@ -151,6 +155,19 @@ const Photo = ({ className }: { className?: string }) => {
                 paths.current[i] = el;
               }}
               d={d}
+            />
+          ))}
+          {/* a hairline of near-white down the middle of each dash: the hot core of the glow */}
+          {START.map((d, i) => (
+            <path
+              key={`core-${i}`}
+              ref={(el) => {
+                cores.current[i] = el;
+              }}
+              d={d}
+              stroke="#fffbec"
+              strokeWidth={1.3}
+              strokeOpacity={0.92}
             />
           ))}
         </g>
