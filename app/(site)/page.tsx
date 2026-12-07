@@ -13,6 +13,10 @@ import { motion } from "framer-motion";
 // Fills the screen below the header and scales with it: type, photo and stats size off
 // min(width, height), so a laptop and a 5K display both get a centred, proportionate hero.
 const BIG = "min-[1800px]:h-14 min-[1800px]:px-7 min-[1800px]:text-lg";
+// Warm gold glow behind the button on hover/focus. drop-shadow (not box-shadow) so the
+// brushed-gold inset highlights stay intact.
+const GLOW =
+  "transition-[color,background-color,filter] duration-200 ease-out hover:drop-shadow-[0_0_22px_rgba(243,208,118,0.6)] focus-visible:drop-shadow-[0_0_22px_rgba(243,208,118,0.6)]";
 
 const Home = () => {
   return (
@@ -37,7 +41,7 @@ const Home = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0, duration: 1, ease: "easeInOut" }}
               >
-                <Button asChild size="xl" className={BIG}>
+                <Button asChild size="xl" className={`${BIG} ${GLOW}`}>
                   <Link href="/files/resume_lukebaber_2025.pdf" download target="_blank">
                     Download CV
                     <FiDownload />
