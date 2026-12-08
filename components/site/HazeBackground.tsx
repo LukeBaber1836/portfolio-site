@@ -11,6 +11,8 @@ const PARAMS: Partial<HazeParams> = {
   bloom: 0.2,
   ember: 0.15,
   grain: 0.07,
+  // Grain stays put rather than re-rolling as film: a still layer over the moving haze.
+  grainFps: 0,
   speed: 0.8,
   glow: 0.035,
   ringGlow: 0.3,
