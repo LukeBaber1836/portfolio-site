@@ -32,7 +32,7 @@ const Home = () => {
               </span>
             </h1>
             <p className="mx-auto mt-4 mb-9 max-w-[500px] text-lg leading-8 text-fg-2 xl:mx-0 xl:mt-[1.5dvh] xl:mb-[5dvh] xl:max-w-[28em] xl:text-[clamp(18px,min(1.25vw,2.2dvh),28px)] xl:leading-[1.6]">
-              I build websites and automate the busywork, so you can get back to running your business.
+              I build websites that automate the busywork, so you can get back to running your business.
             </p>
             {/* button and socials */}
             <div className="flex flex-col items-center gap-8 xl:flex-row">

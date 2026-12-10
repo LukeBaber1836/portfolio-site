@@ -28,26 +28,22 @@ const STORIES = [
     title: "Automation",
     story: "automation" as const,
     points: [
-      "Triggered the moment something happens.",
-      "Connected to the tools you already use.",
-      "Watched, so nothing slips through.",
+      "Kicks off workflows the second something happens.",
+      "Connected to the tools you're already using.",
+      "Durable workflows that pick up where they left off.",
     ],
     cta: { label: "Automate a workflow", href: "/contact" },
   },
-];
-
-/* Each row is one stage of the visual beside it; `ms` is its time on screen. */
-const SERVICES = [
   {
     id: "3d",
     title: "3D modelling & printing",
-    promise: "From an idea to a part in your hand.",
-    visual: "3d" as const,
-    steps: [
-      { title: "Modelled to the millimetre", body: "From a sketch, a photo, or the broken part.", ms: 3400 },
-      { title: "Printed and test-fit", body: "Prototype it before you commit.", ms: 6000 },
-      { title: "In your hand", body: "Finished parts and replacements.", ms: 3400 },
+    story: "print" as const,
+    points: [
+      "Modeled from a sketch, a photo, or just an idea.",
+      "3D printed in the right material for the job.",
+      "Validated for fit and function before you get the final part.",
     ],
+    cta: { label: "Send me a sketch", href: "/contact" },
   },
 ];
 
@@ -56,9 +52,6 @@ export default function Services() {
     <>
       <h1 className="sr-only">Services</h1>
       {STORIES.map((s) => (
-        <ServiceShowcase key={s.id} {...s} />
-      ))}
-      {SERVICES.map((s) => (
         <ServiceShowcase key={s.id} {...s} />
       ))}
 

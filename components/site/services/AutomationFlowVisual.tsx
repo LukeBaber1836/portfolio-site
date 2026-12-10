@@ -302,7 +302,7 @@ function Scene({ ref }: { ref: React.Ref<HTMLDivElement> }) {
         </div>
       </div>
 
-      {/* 3 · Watched: an abandoned cart gets a nudge; a Shopify outage is retried, not lost */}
+      {/* 3 · Durable: an abandoned cart gets a nudge; a Shopify outage is retried, not lost */}
       <div className="wf wf3">
         <WfName name="Abandoned cart" note="from PostHog" />
         <WfName name="Order sync" note="retries on failure" top={376} />

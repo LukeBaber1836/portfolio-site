@@ -38,8 +38,8 @@
 /* cursors: a name tag that grows into a speech bubble */
 .root :global(.cur) { position: absolute; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; transition: opacity 0.4s; }
 .root :global(.cur.away) { opacity: 0; }
-.root :global(.cur svg) { position: absolute; left: -3px; top: -2px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)); transform-origin: 3px 2px; transition: transform 0.12s; }
-.root :global(.cur.down svg) { transform: scale(0.8); }
+/* a real pointer doesn't change on click; the ripple shows it (scaling a filtered svg also stalls the GPU) */
+.root :global(.cur svg) { position: absolute; left: -3px; top: -2px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)); }
 .root :global(.tag) { position: absolute; left: 15px; top: 21px; background: var(--tb); color: var(--tt); border-radius: 13px; padding: 5px 12px 6px; font: 500 13.5px/1.4 var(--inter); white-space: nowrap; box-sizing: border-box; overflow: hidden; }
 /* someone typing: three dots bounce in the bubble before the words land */
 .root :global(.dots) { display: inline-flex; gap: 3.5px; padding: 6px 1px 4px; vertical-align: middle; }
@@ -79,7 +79,7 @@
 .root :global(.loupe span) { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); font: 600 10.5px var(--mono); color: #fff; background: #111; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
 
 /* browser frame */
-.root :global(.browser) { position: absolute; left: 0; top: 20px; width: 860px; border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; background: #0c0c0e; transition: opacity 0.7s; box-shadow: 0 0 50px 2px rgb(255 255 255 / 0.1), 0 0 200px 40px rgb(255 255 255 / 0.08); }
+.root :global(.browser) { position: absolute; left: 0; top: 20px; width: 860px; border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; isolation: isolate; background: #0c0c0e; transition: box-shadow 0.7s; box-shadow: 0 0 50px 2px rgb(255 255 255 / 0.1), 0 0 200px 40px rgb(255 255 255 / 0.08); }
 .root :global(.bbar) { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #1d1d20; border-bottom: 1px solid var(--line); }
 .root :global(.bbar i) { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
 .root :global(.url) { margin: 0 auto; display: flex; align-items: center; gap: 6px; font: 500 11.5px var(--mono); color: var(--fg2); background: rgb(0 0 0 / 0.35); padding: 3px 14px; border-radius: 6px; transform: translateX(-16px); }
@@ -96,7 +96,8 @@
 .root :global(.site.b2) { --sa: #c4874a; --saf: #1a1208; }
 .root :global(.site.serif) { --hf: var(--serif); }
 .root :global(.site *) { transition: var(--tr); }
-.root :global(.bx) { opacity: 0; transform: translateY(10px); transition: var(--tr), opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) !important; }
+/* blocks wait at 0.002 (invisible, but drawn) so their shaders compile at load, not as they rise in */
+.root :global(.bx) { opacity: 0.002; transform: translateY(10px); transition: var(--tr), opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) !important; }
 .root :global(.bx.on) { opacity: 1; transform: none; }
 /* small pieces (nav links, logo, buttons) pop in one at a time */
 .root :global(.pp) { opacity: 0; transform: translateY(5px) scale(0.86); transition: var(--tr), opacity 0.3s, transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) !important; }
@@ -113,13 +114,16 @@
 .root :global(.s-btn) { background: var(--sa); color: var(--saf); font-size: 12px; font-weight: 600; padding: 8px 15px; border-radius: 999px; white-space: nowrap; }
 .root :global(.serif .s-btn) { border-radius: 2px; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; padding: 10px 16px; }
 .root :global(.s-scroll) { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; overflow: hidden; }
-.root :global(.s-page) { position: absolute; left: 0; right: 0; top: 0; transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1) !important; }
+/* What appears or moves later keeps its own GPU layer from the start, so nothing is re-rasterized in a new
+   context mid-story (each new context compiles shaders and stalls Chrome for 60-350 ms). */
+.root :global(.s-page) { position: absolute; left: 0; right: 0; top: 0; will-change: transform; transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1) !important; }
 .root :global(.s-hero) { position: absolute; left: 0; right: 0; top: 0; height: 400px; overflow: hidden; }
-.root :global(.s-photo) { position: absolute; overflow: hidden; opacity: 0; transition: opacity 0.3s !important; }
+.root :global(.s-photo) { position: absolute; overflow: hidden; opacity: 0; will-change: opacity; transition: opacity 0.3s !important; }
 .root :global(.s-photo.on) { opacity: 1; }
 .root :global(.s-photo img) { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
-.root :global(.s-shade) { position: absolute; inset: 0; background: linear-gradient(90deg, #12211a 24%, rgb(18 33 26 / 0.55) 48%, transparent 70%), linear-gradient(0deg, #0d1813 0, transparent 26%); opacity: 0; transition: opacity 1s !important; }
+.root :global(.s-shade) { position: absolute; inset: 0; background: linear-gradient(90deg, #12211a 24%, rgb(18 33 26 / 0.55) 48%, transparent 70%), linear-gradient(0deg, #0d1813 0, transparent 26%); opacity: 0.002; will-change: opacity; transition: opacity 1s !important; }
 .root :global(.s-shade.on) { opacity: 1; }
+/* 0.002, not 0: invisible, yet drawn from the first frame, so its shaders compile while nothing moves */
 .root :global(.s-copy) { position: absolute; left: 56px; top: 84px; width: 440px; z-index: 2; }
 .root :global(.s-h1) { margin-top: 0; font-family: var(--hf); font-size: 48px; line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; min-height: 104px; }
 .root :global(.serif .s-h1) { font-weight: 400; letter-spacing: -0.015em; font-size: 60px; line-height: 1; }
@@ -143,18 +147,20 @@
 .root :global(.s-row span) { font-size: 13px; font-variant-numeric: tabular-nums; }
 .root :global(.s-it small) { display: block; font-size: 11.5px; color: var(--sm); margin-top: 3px; }
 .root :global(.typing::after) { content: ""; display: inline-block; width: 3px; height: 0.85em; background: currentColor; margin-left: 3px; vertical-align: -0.06em; animation: blink 0.8s steps(1) infinite; }
+/* visibility, not opacity: an opacity blink gets a compositor layer of its own under the frame's clip */
 @keyframes blink {
-  50% { opacity: 0; }
+  50% { visibility: hidden; }
 }
 
 /* the owner's photo */
-.root :global(.ph) { position: absolute; left: 0; top: 0; width: 184px; padding: 8px; background: #1d1d20; border: 1px solid var(--line2); border-radius: 12px; z-index: 45; opacity: 0; transition: opacity 0.3s; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
+.root :global(.ph) { position: absolute; left: 0; top: 0; width: 184px; padding: 8px; background: #1d1d20; border: 1px solid var(--line2); border-radius: 12px; z-index: 45; opacity: 0.002; will-change: transform, opacity; transition: opacity 0.3s; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
 .root :global(.ph.on) { opacity: 1; }
+/* like the shade: drawn invisibly from the start, carried on its own layer (not repainted each frame) */
 .root :global(.ph img) { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: 7px; }
 .root :global(.ph p) { font: 500 10.5px var(--mono); color: var(--fg2); margin: 7px 2px 1px; }
 
 /* the tools it's plugged into */
-.root :global(.ac) { position: absolute; left: 770px; width: 250px; background: #fff; color: #1f1f1f; border-radius: 12px; padding: 14px; font-family: var(--inter); box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); z-index: 36; opacity: 0; transform: translateY(14px) scale(0.98); transition: opacity 0.4s, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.root :global(.ac) { position: absolute; left: 770px; width: 250px; background: #fff; color: #1f1f1f; border-radius: 12px; padding: 14px; font-family: var(--inter); box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); z-index: 36; opacity: 0; transform: translateY(14px) scale(0.98); will-change: transform, opacity; transition: opacity 0.4s, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
 .root :global(.ac.on) { opacity: 1; transform: none; }
 .root :global(.ac-h) { display: flex; align-items: center; gap: 9px; font-size: 13px; }
 .root :global(.ac-h b) { font-weight: 600; }
@@ -224,5 +230,8 @@
 .root :global(.cg-go.send .up) { display: block; }
 .root :global(.cg-go.send .wave) { display: none; }
 
-.root :global(.scene.search .browser) { opacity: 0.45; }
+/* the frame dims behind the search: a veil over it, not its own opacity, which would need an offscreen pass */
+.root :global(.browser::after) { content: ""; position: absolute; inset: 0; z-index: 10; background: #0c0c0e; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
+.root :global(.scene.search .browser) { box-shadow: 0 0 50px 2px rgb(255 255 255 / 0.045), 0 0 200px 40px rgb(255 255 255 / 0.036); }
+.root :global(.scene.search .browser::after) { opacity: 0.55; }
 .root :global(.scene.search .ac), .root :global(.scene.search .wires) { opacity: 0; transition: opacity 0.4s; }
