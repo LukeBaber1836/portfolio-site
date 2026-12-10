@@ -39,9 +39,9 @@
 .root :global(.wf) { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1); pointer-events: none; }
 .root :global(.wf.on) { opacity: 1; transform: none; }
 .root :global(.wf.gone) { opacity: 0; transform: translateY(-14px); }
-.root :global(.wf-name) { position: absolute; left: 40px; top: 14px; display: flex; align-items: center; gap: 10px; font: 500 13px var(--mono); color: var(--fg2); }
+.root :global(.wf-name) { position: absolute; left: 28px; top: 8px; display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); font: 500 13px var(--mono); color: #5b6070; }
 .root :global(.wf-name img) { width: 18px; height: 18px; }
-.root :global(.wf-name b) { color: #fff; font-weight: 500; }
+.root :global(.wf-name b) { color: #14161c; font-weight: 600; }
 
 /* nodes */
 .root :global(.nd) { position: absolute; width: 76px; }
