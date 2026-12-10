@@ -27,7 +27,7 @@ const experience = {
       url: "https://www.ibm.com",
       logo: { src: "/images/logos/ibm.svg", className: "bg-white p-1.5" },
       position: "Technical Sales Engineer",
-      duration: "July, 2023 - May, 2025",
+      duration: "July, 2023 - May, 2026",
     },
     {
       company: "Dematic",
