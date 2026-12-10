@@ -15,7 +15,7 @@ const SERVICES = [
   ["website", "New website"],
   ["website-redesign", "Website redesign"],
   ["automation", "Automation"],
-  ["app-development", "App development"],
+  ["ai-consultation", "AI consultation"],
   ["3d-modeling-printing", "3D modelling / printing"],
   ["other", "Something else"],
 ];
