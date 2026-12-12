@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Circle, CircleDot } from "lucide-react";
 
+import { AddReferenceDialog } from "@/components/portal/AddReferenceDialog";
 import { PortalTimeTable } from "@/components/portal/PortalTimeTable";
 import { ReferenceCard } from "@/components/portal/ReferenceCard";
 import { SiteHeroCard } from "@/components/portal/SiteHeroCard";
@@ -41,6 +42,8 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   if (!data) notFound();
   const { project, milestones, updates, entries, references, loggedSeconds } = data;
   const stepIndex = STEPS.findIndex((s) => s.key === project.status);
+  const canAddReferences = !(CLOSED_PROJECT_STATUSES as readonly string[]).includes(project.status);
+  const sentReferences = references.filter((r) => r.addedBy === "admin").length;
   const hero = featuredSiteOf(project);
   const budgetPct = project.budgetHours ? Math.round((loggedSeconds / 3600 / project.budgetHours) * 100) : null;
   const sites = [
@@ -125,15 +128,25 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
             )}
           </section>
 
-          {references.length > 0 && (
+          {(references.length > 0 || canAddReferences) && (
             <section>
-              <SectionHeader title="References" count={references.length} />
-              <p className="-mt-1 mb-3 text-[13px] text-fg-3">Examples I&apos;ve pulled together. Tell me what you like and what you don&apos;t.</p>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {references.map((r) => (
-                  <ReferenceCard key={r.id} reference={r} />
-                ))}
-              </ul>
+              <SectionHeader
+                title="References"
+                count={references.length || undefined}
+                action={canAddReferences ? <AddReferenceDialog projectId={project.id} /> : undefined}
+              />
+              <p className="-mt-1 mb-3 text-[13px] text-fg-3">
+                {sentReferences > 0
+                  ? "Examples I've pulled together. Tell me what you like and what you don't, or add your own."
+                  : "Sites you like or ideas you have in mind. Add them here and I'll see them."}
+              </p>
+              {references.length > 0 && (
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {references.map((r) => (
+                    <ReferenceCard key={r.id} reference={r} />
+                  ))}
+                </ul>
+              )}
             </section>
           )}
         </div>

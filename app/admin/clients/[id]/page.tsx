@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, ExternalLink } from "lucide-react";
 import { setClientStatusAction } from "@/app/admin/_actions/clients";
 import { AnalyticsSummaryLoader } from "@/components/admin/AnalyticsSummaryLoader";
 import { ClientForm } from "@/components/admin/ClientForm";
+import { ClientReferencesList } from "@/components/admin/ClientReferencesList";
 import { ClientSocialsList } from "@/components/admin/ClientSocialsCard";
 import { ContactsPanel } from "@/components/admin/ContactsPanel";
 import { InvoicesTable } from "@/components/admin/InvoicesTable";
@@ -24,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { getClient, listClientMembers } from "@/lib/dal/admin/clients";
 import { listClientAnalyticsSites } from "@/lib/dal/admin/analytics";
 import { listInvoices } from "@/lib/dal/admin/invoices";
-import { listProjects } from "@/lib/dal/admin/projects";
+import { listClientAddedReferences, listProjects } from "@/lib/dal/admin/projects";
 import { listEntries } from "@/lib/dal/admin/time";
 import { env } from "@/lib/env";
 import { formatMoney, formatRelative } from "@/lib/format";
@@ -57,13 +58,14 @@ export default async function ClientDetailPage({
   const client = await getClient(id);
   if (!client) notFound();
 
-  const [projects, invoices, entries, members, settings, analyticsSites] = await Promise.all([
+  const [projects, invoices, entries, members, settings, analyticsSites, clientReferences] = await Promise.all([
     listProjects({ clientId: id }),
     listInvoices({ clientId: id }),
     listEntries({ clientId: id, limit: 200 }),
     listClientMembers(id),
     getSettings(),
     listClientAnalyticsSites(id).catch(() => []),
+    listClientAddedReferences(id),
   ]);
 
   const unbilled = entries.filter((e) => e.entry.billable && !e.entry.invoiceId);
@@ -160,6 +162,13 @@ export default async function ClientDetailPage({
                   </Button>
                 }
               />
+
+              {clientReferences.length > 0 && (
+                <div className="mt-8">
+                  <SectionHeader title="References from client" />
+                  <ClientReferencesList rows={clientReferences} />
+                </div>
+              )}
             </section>
 
             <aside className="lg:border-l lg:border-line lg:pl-6">

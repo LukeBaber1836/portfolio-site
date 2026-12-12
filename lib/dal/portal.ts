@@ -28,6 +28,7 @@ import { sendEmail } from "@/lib/email/send";
 import { reconcileOpenInvoices } from "@/lib/services/invoice-sync";
 import { serviceLabel } from "@/lib/status";
 import { StorageError, deleteEntry, getOrRotateShare, isStorageEnabled, listFolder, renameEntry } from "@/lib/storage/filebrowser";
+import { insertReference, type ReferenceInput } from "@/lib/references/insert";
 import { normalizeStoragePath } from "@/lib/storage/paths";
 import { CLOSED_PROJECT_STATUSES, UPLOAD_CHUNK_BYTES, safeFileName } from "@/lib/upload/kinds";
 
@@ -348,6 +349,49 @@ export async function saveReferenceFeedback(id: string, input: { status?: "appro
     });
   }
   return updated!;
+}
+
+/**
+ * The client shares their own link or note on one of their visible projects.
+ * It starts as a thumbs up; the admin gets an email and sees it on the project.
+ */
+export async function addClientReference(projectId: string, input: ReferenceInput) {
+  const { client, user } = await requireClient();
+  const [project] = await db
+    .select({ id: projects.id, name: projects.name })
+    .from(projects)
+    .where(and(eq(projects.id, projectId), visibleProject(client.id)));
+  if (!project) throw new UserError("Project not found.");
+
+  const reference = await insertReference(projectId, input, { userId: user.id, addedBy: "client" });
+  await sendEmail({
+    to: env.ADMIN_EMAIL,
+    replyTo: user.email,
+    content: emails.referenceAdded({
+      from: user.name,
+      client: client.company || client.name,
+      projectName: project.name,
+      projectId: project.id,
+      title: reference.title,
+      url: reference.url,
+      note: reference.note,
+    }),
+    idempotencyKey: `reference-added-${reference.id}`,
+  });
+  return reference;
+}
+
+/** Clients can remove only references they added, on their own projects. */
+export async function deleteClientReference(id: string) {
+  const { client } = await requireClient();
+  const [row] = await db
+    .select({ id: projectReferences.id, projectId: projectReferences.projectId })
+    .from(projectReferences)
+    .innerJoin(projects, eq(projects.id, projectReferences.projectId))
+    .where(and(eq(projectReferences.id, id), eq(projectReferences.addedBy, "client"), visibleProject(client.id)));
+  if (!row) throw new UserError("Reference not found.");
+  await db.delete(projectReferences).where(eq(projectReferences.id, id));
+  return row.projectId;
 }
 
 export async function portalPreferences() {

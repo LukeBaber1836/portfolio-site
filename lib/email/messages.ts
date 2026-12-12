@@ -151,6 +151,28 @@ export const emails = {
     };
   },
 
+  referenceAdded(p: {
+    from: string;
+    client: string;
+    projectName: string;
+    projectId: string;
+    title: string;
+    url: string | null;
+    note: string | null;
+  }): EmailContent {
+    return {
+      subject: `${p.client} added a reference: “${p.title}”`,
+      preview: `${p.from} shared a reference on ${p.projectName}.`,
+      heading: "New reference from your client",
+      paragraphs: [
+        `${p.from} (${p.client}) added “${p.title}” to ${p.projectName}.`,
+        ...(p.url ? [p.url] : []),
+        ...(p.note ? [`“${p.note}”`] : []),
+      ],
+      cta: { label: "Open project", href: url(`/admin/projects/${p.projectId}`) },
+    };
+  },
+
   weeklySummary(p: {
     name: string;
     weekLabel: string;

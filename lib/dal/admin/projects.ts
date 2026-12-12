@@ -20,7 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { emails } from "@/lib/email/messages";
 import { emailRedirectNotice, sendEmail } from "@/lib/email/send";
-import { hostOf, normalizeUrl, resolveLinkPreview } from "@/lib/references/preview";
+import { insertReference, type ReferenceInput } from "@/lib/references/insert";
 import { audit } from "@/lib/services/audit";
 import { provisionStorage, revokeUploadShares } from "@/lib/storage/filebrowser";
 import { projectAcceptsUploads } from "@/lib/upload/kinds";
@@ -268,56 +268,35 @@ export async function deleteMilestone(id: string) {
   await db.delete(milestones).where(eq(milestones.id, id));
 }
 
-export type ReferenceInput = {
-  url?: string;
-  title?: string;
-  note?: string;
-};
+export type { ReferenceInput };
 
-/**
- * Share a link (with resolved preview) or a plain text note with the client.
- * Preview resolution never fails the share — a null screenshot just means
- * the card falls back to favicon + domain.
- */
+/** Share a link or note with the client; they can approve or decline it in the portal. */
 export async function createReference(projectId: string, input: ReferenceInput) {
   const { user } = await requireAdmin();
   const [project] = await db.select({ id: projects.id }).from(projects).where(eq(projects.id, projectId));
   if (!project) throw new UserError("Project not found.");
 
-  const url = input.url?.trim() ? normalizeUrl(input.url) : null;
-  if (input.url?.trim() && !url) throw new UserError("That link doesn't look valid.");
-  const note = input.note?.trim() || null;
-  if (!url && !note) throw new UserError("Add a link or a note.");
-  const title = input.title?.trim() || null;
-
-  const preview = url ? await resolveLinkPreview(url) : null;
-  const [{ max } = { max: -1 }] = await db
-    .select({ max: sql<number>`coalesce(max(${projectReferences.sortOrder}), -1)::int` })
-    .from(projectReferences)
-    .where(eq(projectReferences.projectId, projectId));
-  const [reference] = await db
-    .insert(projectReferences)
-    .values({
-      projectId,
-      kind: url ? "link" : "note",
-      url,
-      title: title ?? preview?.title ?? (url ? (hostOf(url) ?? url) : "Note"),
-      note,
-      screenshotUrl: preview?.screenshotUrl,
-      faviconUrl: preview?.faviconUrl,
-      sortOrder: max + 1,
-      createdBy: user.id,
-    })
-    .returning();
-
+  const reference = await insertReference(projectId, input, { userId: user.id, addedBy: "admin" });
   await audit({
     actorUserId: user.id,
     action: "reference.shared",
     entityType: "project",
     entityId: projectId,
-    metadata: { referenceId: reference!.id, kind: reference!.kind },
+    metadata: { referenceId: reference.id, kind: reference.kind },
   });
-  return reference!;
+  return reference;
+}
+
+/** References a client added themselves, across all their projects, newest first. */
+export async function listClientAddedReferences(clientId: string, limit = 6) {
+  await requireAdmin();
+  return db
+    .select({ reference: projectReferences, projectName: projects.name })
+    .from(projectReferences)
+    .innerJoin(projects, eq(projects.id, projectReferences.projectId))
+    .where(and(eq(projects.clientId, clientId), eq(projectReferences.addedBy, "client")))
+    .orderBy(desc(projectReferences.createdAt))
+    .limit(limit);
 }
 
 export async function deleteReference(id: string) {

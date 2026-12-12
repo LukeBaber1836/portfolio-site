@@ -62,6 +62,8 @@ export const referenceKind = pgEnum("reference_kind", ["link", "note"]);
 export const siteKind = pgEnum("site_kind", ["production", "dev"]);
 
 export const referenceStatus = pgEnum("reference_status", ["pending", "approved", "declined"]);
+/** Who shared a reference. Client-added ones have no approve/decline step. */
+export const referenceSource = pgEnum("reference_source", ["admin", "client"]);
 export const uploadKind = pgEnum("upload_kind", ["pictures", "videos", "files"]);
 export const siteCommentStatus = pgEnum("site_comment_status", ["open", "resolved"]);
 export const siteViewport = pgEnum("site_viewport", ["desktop", "tablet", "mobile"]);
@@ -216,6 +218,7 @@ export const projectReferences = pgTable(
     responseNote: text("response_note"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdBy: text("created_by"),
+    addedBy: referenceSource("added_by").notNull().default("admin"),
     ...timestamps,
   },
   (t) => [index("project_references_project_idx").on(t.projectId, t.sortOrder)],
@@ -457,6 +460,7 @@ export type ServiceType = (typeof serviceType.enumValues)[number];
 export type MilestoneStatus = (typeof milestoneStatus.enumValues)[number];
 export type RequestStatus = (typeof requestStatus.enumValues)[number];
 export type UploadKind = (typeof uploadKind.enumValues)[number];
+export type ReferenceSource = (typeof referenceSource.enumValues)[number];
 export type SiteComment = typeof siteComments.$inferSelect;
 export type SiteViewport = (typeof siteViewport.enumValues)[number];
 export type SiteAnalyticsRow = typeof siteAnalytics.$inferSelect;

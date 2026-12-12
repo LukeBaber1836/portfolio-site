@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
-import { ReferenceForm } from "@/components/admin/ReferenceForm";
+import { sendReferenceAction } from "@/app/admin/_actions/projects";
+import { ReferenceForm } from "@/components/shared/ReferenceForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -21,7 +22,7 @@ export function ReferenceDialog({ projectId }: { projectId: string }) {
             <DialogTitle>Create reference</DialogTitle>
             <DialogDescription>A link or note the client can approve or decline.</DialogDescription>
           </DialogHeader>
-          <ReferenceForm projectId={projectId} onDone={() => setOpen(false)} />
+          <ReferenceForm submit={(input) => sendReferenceAction(projectId, input)} onDone={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
     </>

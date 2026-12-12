@@ -10,6 +10,8 @@ import {
   portalProjectFolders,
   portalRenameFile,
   portalUploadTarget,
+  addClientReference,
+  deleteClientReference,
   saveReferenceFeedback,
   submitRequest,
   updatePreferences,
@@ -87,6 +89,38 @@ export async function saveReferenceFeedbackAction(input: { id: string; status?: 
     revalidatePath(`/portal/projects/${reference.projectId}`);
     if (status === "approved") return ok(undefined, "Approved — thanks for the feedback!");
     return ok(undefined, status === "declined" ? "Noted — thanks for the feedback!" : "Feedback saved");
+  });
+}
+
+const clientReferenceSchema = z
+  .object({
+    url: z.string().trim().max(2000).optional(),
+    title: z.string().trim().max(160).optional(),
+    note: z.string().trim().max(500).optional(),
+  })
+  .refine((d) => d.url || d.note, { message: "Add a link or a note", path: ["url"] });
+
+export async function addReferenceAction(projectId: string, input: z.input<typeof clientReferenceSchema>): Promise<ActionResult<undefined>> {
+  return runAction(async () => {
+    const id = z.string().uuid().safeParse(projectId);
+    if (!id.success) return fail("Project not found.");
+    const parsed = clientReferenceSchema.safeParse(input);
+    if (!parsed.success) return fromZodError(parsed.error);
+    await addClientReference(id.data, parsed.data);
+    revalidatePath(`/portal/projects/${id.data}`);
+    revalidatePath(`/admin/projects/${id.data}`);
+    return ok(undefined, "Reference added");
+  });
+}
+
+export async function deleteOwnReferenceAction(id: string): Promise<ActionResult<undefined>> {
+  return runAction(async () => {
+    const parsed = z.string().uuid().safeParse(id);
+    if (!parsed.success) return fail("Reference not found.");
+    const projectId = await deleteClientReference(parsed.data);
+    revalidatePath(`/portal/projects/${projectId}`);
+    revalidatePath(`/admin/projects/${projectId}`);
+    return ok(undefined, "Reference removed");
   });
 }
 

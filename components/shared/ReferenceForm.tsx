@@ -5,11 +5,28 @@ import { useState } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 
-import { sendReferenceAction } from "@/app/admin/_actions/projects";
 import { FormField, TextInput } from "@/components/shared/FormField";
 import { SubmitButton } from "@/components/shared/SubmitButton";
+import type { ActionResult } from "@/lib/actions";
 
-export function ReferenceForm({ projectId, onDone }: { projectId: string; onDone?: () => void }) {
+export type ReferenceFormInput = { url: string; title: string; note: string };
+
+/** Link-or-note form used by both the admin (send to client) and the portal (client adds their own). */
+export function ReferenceForm({
+  submit,
+  onDone,
+  notePlaceholder = "Why I'm sending this…",
+  submitLabel = "Send reference",
+  pendingLabel = "Sending…",
+  successLabel = "Sent",
+}: {
+  submit: (input: ReferenceFormInput) => Promise<ActionResult<undefined>>;
+  onDone?: () => void;
+  notePlaceholder?: string;
+  submitLabel?: string;
+  pendingLabel?: string;
+  successLabel?: string;
+}) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -18,11 +35,11 @@ export function ReferenceForm({ projectId, onDone }: { projectId: string; onDone
   const [error, setError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState(0);
 
-  async function submit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setState("pending");
     setError(null);
-    const res = await sendReferenceAction(projectId, { url, title, note });
+    const res = await submit({ url, title, note });
     if (!res.ok) {
       setState("idle");
       setError(res.fieldErrors?.url ?? res.error);
@@ -43,8 +60,8 @@ export function ReferenceForm({ projectId, onDone }: { projectId: string; onDone
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <FormField label="Link" htmlFor="ref-url" error={error} errorKey={errorKey} hint="Leave empty to send a text-only note.">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <FormField label="Link" htmlFor="ref-url" error={error} errorKey={errorKey} hint="Leave empty for a text-only note.">
         <TextInput
           id="ref-url"
           type="url"
@@ -69,15 +86,15 @@ export function ReferenceForm({ projectId, onDone }: { projectId: string; onDone
           id="ref-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Why I'm sending this…"
+          placeholder={notePlaceholder}
           maxLength={500}
         />
       </FormField>
       <div className="flex justify-end">
-      <SubmitButton state={state} size="sm" pendingLabel="Sending…" successLabel="Sent" disabled={!url.trim() && !note.trim()}>
-          <Send /> Send reference
+        <SubmitButton state={state} size="sm" pendingLabel={pendingLabel} successLabel={successLabel} disabled={!url.trim() && !note.trim()}>
+          <Send /> {submitLabel}
         </SubmitButton>
-    </div>
+      </div>
     </form>
   );
 }
