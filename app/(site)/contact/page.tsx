@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, LoaderCircle, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, LoaderCircle, Mail, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FormField, TextArea, TextInput } from "@/components/shared/FormField";
@@ -22,7 +22,6 @@ const SERVICES = [
 
 const INFO = [
   { icon: Mail, label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, copy: true },
-  { icon: Phone, label: "Phone", value: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/-/g, "")}`, copy: true },
   { icon: MapPin, label: "Location", value: CONTACT.location },
 ];
 

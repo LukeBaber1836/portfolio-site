@@ -3,7 +3,6 @@ import { FaXTwitter } from "react-icons/fa6";
 
 export const CONTACT = {
   email: "luke.baber1@gmail.com",
-  phone: "903-253-7363",
   location: "Tyler, Texas",
   timeZone: "America/Chicago",
 };
