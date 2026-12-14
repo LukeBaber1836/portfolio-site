@@ -460,8 +460,10 @@ export default function VelvetHaze({
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
-      }
-      if (reduced) paint()
+        // Setting the size wipes the canvas, and ResizeObserver runs after this
+        // frame's rAF: repaint now or the page shows a black frame.
+        paint()
+      } else if (reduced) paint()
     }
 
     // Reduced motion freezes the clock — and the grain — on one frame.

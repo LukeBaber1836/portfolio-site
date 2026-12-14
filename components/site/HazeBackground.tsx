@@ -20,7 +20,9 @@ const PARAMS: Partial<HazeParams> = {
 
 export function HazeBackground() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+    // Sized to the large viewport, so the mobile address bar showing and hiding
+    // while scrolling never resizes the canvas.
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh">
       <VelvetHaze height="100%" preset="gold" params={PARAMS} listenOn="window" maxDpr={1} />
     </div>
   );
