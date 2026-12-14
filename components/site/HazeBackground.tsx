@@ -4,7 +4,7 @@ import VelvetHaze, { type HazeParams } from "@/components/ui/velvet-haze";
  * Site-wide backdrop: the Velvet Haze shader in its gold palette, dimmed to a
  * whisper. Faintness comes from low exposure rather than canvas opacity, so the
  * film grain keeps its texture. It sits under the content but reads the pointer
- * from the whole page: the haze leans toward it, and a click sends a gold ring.
+ * from the whole page: the haze leans toward it, and a click sends a gold ring (mouse and pen only, not touch).
  */
 const PARAMS: Partial<HazeParams> = {
   exposure: 0.06,

@@ -509,7 +509,9 @@ export default function VelvetHaze({
       targetY = y
       inside = true
       lastTouched = performance.now() / 1000
-      if (reduced) return
+      // No ring on touch: every scroll starts with a pointerdown, and the ring
+      // flashed through the page on each swipe.
+      if (reduced || e.pointerType === "touch") return
       ripples.set([x, y, clock(), 1], rippleNext * 4)
       rippleNext = (rippleNext + 1) % MAX_RIPPLES
     }
