@@ -43,7 +43,7 @@ export function ServiceShowcase(props: ShowcaseProps) {
       // The story visuals' overlays spill past their column; clip sideways only.
       className="scroll-mt-20 overflow-x-clip border-line [&:not(:first-of-type)]:border-t"
     >
-      <div className="container mx-auto grid gap-8 py-16 lg:grid-cols-[0.78fr_1.22fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10 xl:gap-x-20 xl:py-24">
+      <div className="container mx-auto grid grid-cols-[minmax(0,1fr)] gap-8 py-16 lg:grid-cols-[0.78fr_1.22fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10 xl:gap-x-20 xl:py-24">
         <header className="lg:col-start-1 lg:row-start-1">
           <h2
             id={`${id}-title`}
@@ -78,7 +78,8 @@ function PointsShowcase({
 
   return (
     <>
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+      {/* Stacked (below lg), the animation runs edge to edge; beside the points it keeps its column. */}
+      <div className="ml-[calc(50%-50vw)] w-screen lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:ml-0 lg:w-auto lg:self-center">
         <Story active={active} reduced={reduced} onPhase={setPhase} />
       </div>
       <div className="flex flex-col items-start lg:col-start-1 lg:row-start-2">
