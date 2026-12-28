@@ -1,0 +1,870 @@
+/* 7:24 Development concept. Pictures edge to edge, one serif line at a time, brass for the accents. */
+
+.page {
+  --ink: #0a0c18;
+  --paper: #f3eee4;
+  --quiet: rgb(243 238 228 / 0.72);
+  --brass: #cfa257;
+  --bar: 84px;
+  --gutter: clamp(20px, 4.4vw, 88px);
+  --settle: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --serif: var(--font-caslon), "Libre Caslon Text", Georgia, serif;
+
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page :is(h1, h3, blockquote, dd),
+.lines p,
+.gallery li,
+.phone {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.018em;
+}
+
+.page :is(a, button):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 4px;
+}
+
+/* ---------- brass ----------
+   A photo-real sheet of brushed brass (rendered, see brickhaven-flythrough/web/brass.py) sits behind
+   the shape. <GoldLight /> feeds the pointer in through --gx, so the reflections slide as you move;
+   on touch screens they slide with the scroll. */
+
+.gold-text,
+.gold-brushed {
+  --slide: calc(50% - var(--gx, -0.35) * 34%);
+  background-image: url("/724/brass/plate.webp");
+  background-repeat: repeat-x;
+  background-position: var(--slide) 40%;
+}
+
+.gold-text {
+  background-size: auto 420px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* a lit top edge and a dark bottom one, so the letters have thickness */
+  filter: drop-shadow(0 -0.6px 0 rgb(255 238 196 / 0.55)) drop-shadow(0 1px 0.4px rgb(48 28 4 / 0.9));
+}
+
+.gold-brushed {
+  background-size: auto 190px;
+}
+
+@supports (animation-timeline: view()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .gold-text,
+    .gold-brushed {
+      animation: roll linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes roll {
+  from {
+    background-position: 8% 40%;
+  }
+  to {
+    background-position: 92% 40%;
+  }
+}
+
+/* ---------- header ---------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  height: var(--bar);
+  padding-inline: var(--gutter);
+}
+
+/* keeps the header readable over bright pictures; disappears on the dark ground */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -90%;
+  z-index: -1;
+  transition: opacity 300ms ease-out;
+  background: linear-gradient(rgb(10 12 24 / 0.74), rgb(10 12 24 / 0.46) 42%, rgb(10 12 24 / 0.14) 74%, transparent);
+  pointer-events: none;
+}
+
+.logo {
+  filter: brightness(1.12) drop-shadow(0 1px 1px rgb(10 12 24 / 0.8));
+}
+
+.logo span {
+  display: block;
+  width: 126px;
+  height: 52px;
+  -webkit-mask: url("/724/logo.svg") center / contain no-repeat;
+  mask: url("/724/logo.svg") center / contain no-repeat;
+}
+
+.bar nav {
+  display: flex;
+  gap: 32px;
+  margin-left: auto;
+}
+
+.bar nav a {
+  padding-block: 12px;
+  font-size: 16px;
+}
+
+.bar nav a,
+.reach address a,
+.footer li a,
+.gallery > a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 180ms ease-out;
+}
+
+.bar nav a:hover,
+.reach address a:hover,
+.footer li a:hover {
+  text-decoration-color: currentColor;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 3px;
+  color: #1d1204;
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgb(255 233 184 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 204 / 0.7),
+    inset 0 -1px 0 rgb(74 45 8 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.5);
+  transition: filter 180ms ease-out;
+}
+
+.button:hover {
+  filter: brightness(1.12);
+}
+
+/* ---------- film ---------- */
+
+.film {
+  --stage: 100svh;
+  position: relative;
+  height: calc((var(--screens) + 1) * var(--stage));
+}
+
+.homesMark {
+  position: absolute;
+  top: calc(var(--at) * var(--stage));
+}
+
+.stage {
+  --cleared: 0;
+  --settled: 0;
+  position: sticky;
+  top: 0;
+  height: var(--stage);
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  top: calc(var(--settled) * 14%);
+  right: calc(var(--settled) * 35%);
+  bottom: calc(var(--settled) * 9%);
+  left: calc(var(--settled) * var(--gutter));
+  overflow: hidden;
+}
+
+.screen > :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.screen img[data-still] {
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+
+.screen img[data-still][data-on] {
+  opacity: 1;
+  transition: opacity 260ms ease-out;
+}
+
+/* gallery pictures come up over the film, each a little behind its own frame */
+.slide {
+  --up: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(calc((1 - var(--up)) * 100%) 0 0 0);
+}
+
+.slide img {
+  object-fit: cover;
+  transform: translateY(calc((1 - var(--up)) * 22%));
+}
+
+.slide img,
+.deep img {
+  filter: saturate(0.86) contrast(1.03) brightness(0.94);
+}
+
+/* keeps the line readable on bright rooms, and leaves the rest of the picture alone */
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--settled) * 2);
+  pointer-events: none;
+}
+
+.shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 92% at 0 100%,
+    rgb(10 12 24 / 0.86),
+    rgb(10 12 24 / 0.62) 32%,
+    rgb(10 12 24 / 0.2) 62%,
+    transparent 82%
+  );
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+
+.shade[data-line]::after {
+  opacity: 1;
+}
+
+.lines {
+  position: absolute;
+  bottom: clamp(28px, 6.4vh, 72px);
+  left: var(--gutter);
+  display: grid;
+}
+
+.lines p {
+  grid-area: 1 / 1;
+  align-self: end;
+  font-size: clamp(52px, 6.6vw, 124px);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms ease-in,
+    visibility 0s 180ms;
+}
+
+.lines p[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 520ms ease-out 80ms;
+}
+
+/* the finished house, cleared away from the roof down */
+.opening {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    transparent calc(var(--cleared) * 140% - 40%),
+    #000 calc(var(--cleared) * 140%)
+  );
+  mask-image: linear-gradient(transparent calc(var(--cleared) * 140% - 40%), #000 calc(var(--cleared) * 140%));
+  pointer-events: none;
+}
+
+.stage[data-cleared] :is(.opening, .title) {
+  visibility: hidden;
+}
+
+.opening img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.opening::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 62%, rgb(10 12 24 / 0.72));
+}
+
+.title {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(28px, 6vh, 68px);
+  left: var(--gutter);
+  display: flex;
+  gap: 40px;
+  align-items: baseline;
+  justify-content: space-between;
+  opacity: calc(1 - var(--cleared) * 2.4);
+  transform: translateY(calc(var(--cleared) * -14vh));
+  pointer-events: none;
+}
+
+.title h1 {
+  font-size: min(10.6vw, 24vh);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+.title p {
+  font-size: 18px;
+}
+
+/* the opening photo is dark up there already */
+.page:has(.stage:not([data-cleared])) .bar::before {
+  opacity: 0.5;
+}
+
+/* ---------- homes: the film's frame becomes the gallery ---------- */
+
+.gallery {
+  position: absolute;
+  top: 14%;
+  right: var(--gutter);
+  bottom: 9%;
+  left: calc(65% + 3.4vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  opacity: calc((var(--settled) - 0.75) * 4);
+}
+
+.gallery li {
+  font-size: clamp(34px, 4vw, 76px);
+}
+
+.gallery li button {
+  padding-block: 0.12em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gallery li button > span {
+  display: block;
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+
+.gallery li:not([data-on]) button > span {
+  background-image: none;
+  color: var(--paper);
+  filter: none;
+  opacity: 0.46;
+}
+
+.gallery li:not([data-on]) button:hover > span {
+  opacity: 0.85;
+}
+
+.gallery > a {
+  order: 1;
+  margin-top: 28px;
+  padding-block: 10px;
+  text-decoration-color: var(--brass);
+}
+
+.gallery > p {
+  order: 2;
+  margin-top: auto;
+  color: var(--quiet);
+}
+
+/* ---------- 7:24 ---------- */
+
+.numbers {
+  position: relative;
+  height: 230svh;
+}
+
+.numbers > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.numbers canvas {
+  position: absolute;
+  inset: -13% 0 auto;
+  width: 100%;
+  height: 113%;
+  object-fit: cover;
+  object-position: 8% 50%;
+}
+
+.numbers > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ink), transparent 24%),
+    linear-gradient(to top, var(--ink), rgb(10 12 24 / 0.88) 26%, transparent 50%);
+}
+
+.numbers figure {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 11svh;
+  left: var(--gutter);
+  z-index: 1;
+  display: flex;
+  gap: 40px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.numbers blockquote {
+  max-width: 24em;
+  font-size: clamp(28px, 2.9vw, 56px);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.numbers figcaption {
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+/* ---------- what we build ---------- */
+
+.deep {
+  position: relative;
+  overflow: hidden;
+}
+
+.deep > div {
+  position: absolute;
+  inset: -8% 0;
+}
+
+.deep img {
+  object-fit: cover;
+}
+
+.builds ul {
+  display: flex;
+  height: 100svh;
+  min-height: 560px;
+}
+
+.builds li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  transition: flex-grow 700ms var(--settle);
+}
+
+.builds li:hover {
+  flex-grow: 2.3;
+}
+
+.builds li .deep {
+  position: absolute;
+  inset: 0;
+}
+
+.builds li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(10 12 24 / 0.22) 50%, rgb(10 12 24 / 0.86));
+  pointer-events: none;
+}
+
+.builds h3 {
+  position: absolute;
+  bottom: clamp(24px, 5vh, 56px);
+  left: clamp(18px, 1.9vw, 36px);
+  z-index: 1;
+  font-size: clamp(27px, 2.35vw, 46px);
+  white-space: nowrap;
+}
+
+.escapes {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: min(13vw, 230px);
+  aspect-ratio: 1;
+  background-size: auto 420px;
+  -webkit-mask: url("/724/brass/escapes.webp") center / contain no-repeat;
+  mask: url("/724/brass/escapes.webp") center / contain no-repeat;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- about ---------- */
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr);
+  gap: clamp(40px, 8vw, 160px);
+  align-items: end;
+  padding: clamp(110px, 13vw, 240px) var(--gutter);
+}
+
+.about blockquote {
+  max-width: 13em;
+  font-size: clamp(42px, 5.3vw, 102px);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.about p {
+  margin-top: 28px;
+  color: var(--quiet);
+}
+
+.about dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px clamp(40px, 5vw, 96px);
+  margin-top: clamp(56px, 7vw, 130px);
+}
+
+.about dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.about dd {
+  width: max-content;
+  font-size: clamp(72px, 7.6vw, 148px);
+  line-height: 0.95;
+}
+
+.about dt {
+  margin-top: 10px;
+  color: var(--quiet);
+}
+
+.portrait {
+  aspect-ratio: 4 / 5;
+}
+
+/* ---------- close ---------- */
+
+.contact {
+  position: relative;
+}
+
+.night {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--ink) 4%, #14203f 34%, #41597c 68%);
+}
+
+.night h2 {
+  position: absolute;
+  top: 28.4vw;
+  left: var(--gutter);
+  width: 71vw;
+  aspect-ratio: 2400 / 378;
+}
+
+.night h2 picture {
+  position: absolute;
+  inset: 0;
+}
+
+.night h2 img {
+  width: 100%;
+  height: auto;
+}
+
+.nightHouse {
+  position: relative;
+  display: block;
+}
+
+.nightHouse img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin-bottom: -8vw;
+}
+
+.nightHouse::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12vw;
+  background: linear-gradient(transparent, var(--ink));
+}
+
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+  align-items: end;
+  justify-content: space-between;
+  padding: clamp(32px, 4vw, 72px) var(--gutter) clamp(48px, 6vw, 110px);
+}
+
+.phone {
+  font-size: clamp(56px, 8.6vw, 168px);
+  white-space: nowrap;
+}
+
+.phone span {
+  display: block;
+}
+
+.reach address {
+  display: grid;
+  gap: 4px;
+  font-style: normal;
+}
+
+.reach address a {
+  padding-block: 8px;
+  text-decoration-color: var(--brass);
+}
+
+.reach address span {
+  color: var(--quiet);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 72px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 0 var(--gutter) 40px;
+  font-size: 14px;
+}
+
+.footer p {
+  max-width: 86ch;
+  color: rgb(243 238 228 / 0.6);
+  font-size: 13px;
+}
+
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+
+.footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+}
+
+/* ---------- phones and upright tablets ---------- */
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .page {
+    --bar: 76px;
+  }
+
+  .bar nav {
+    display: none;
+  }
+
+  .bar .button {
+    margin-left: auto;
+  }
+
+  /* names and letters pass right under the logo here, so the header needs more cover */
+  .bar::before {
+    bottom: -40%;
+    background: linear-gradient(rgb(10 12 24 / 0.94), rgb(10 12 24 / 0.86) 56%, transparent);
+  }
+
+  .logo span {
+    width: 112px;
+    height: 46px;
+  }
+
+  /* the film melts into the dark above and below, and the line sits under it */
+  .stage {
+    --band: calc(min(108vw, 56svh) * (1 - var(--settled)) + min(80vw, 40svh) * var(--settled));
+    --rest: calc(45% - min(108vw, 56svh) / 2);
+    --fade: calc((1 - var(--settled)) * 15%);
+  }
+
+  .screen {
+    top: calc((1 - var(--settled)) * var(--rest) + var(--settled) * 92px);
+    right: calc(var(--settled) * var(--gutter));
+    bottom: auto;
+    height: var(--band);
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  }
+
+  .shade {
+    display: none;
+  }
+
+  .lines {
+    top: calc(var(--rest) + min(108vw, 56svh) - 6px);
+    right: var(--gutter);
+    bottom: auto;
+  }
+
+  .lines p {
+    align-self: start;
+    font-size: min(15.6vw, 8.6svh);
+    white-space: normal;
+  }
+
+  .opening img {
+    object-position: 50% 50%;
+  }
+
+  .title {
+    flex-direction: column;
+    gap: 18px;
+    align-items: flex-start;
+  }
+
+  .title h1 {
+    max-width: 5em;
+    font-size: min(21vw, 14svh);
+  }
+
+  .gallery {
+    top: calc(92px + min(80vw, 40svh) + 22px);
+    bottom: 26px;
+    left: var(--gutter);
+  }
+
+  .gallery li {
+    font-size: min(9.4vw, 5svh);
+  }
+
+  .gallery > a {
+    margin-top: 10px;
+  }
+
+  .numbers {
+    height: 200svh;
+  }
+
+  .numbers canvas {
+    inset: 0;
+    height: 100%;
+    object-position: 50% 0;
+  }
+
+  .numbers > div::after {
+    background: linear-gradient(var(--ink), transparent 16%, transparent 44%, rgb(10 12 24 / 0.8) 66%, var(--ink));
+  }
+
+  .numbers figure {
+    bottom: 9svh;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .numbers blockquote {
+    font-size: min(7.2vw, 34px);
+  }
+
+  .builds ul {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .builds li {
+    flex: none;
+    height: 38svh;
+    min-height: 240px;
+  }
+
+  .builds h3 {
+    bottom: 22px;
+    left: var(--gutter);
+    font-size: 36px;
+  }
+
+  .escapes {
+    width: 160px;
+  }
+
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+    padding-block: 110px;
+  }
+
+  .about blockquote {
+    font-size: min(11.4vw, 64px);
+  }
+
+  .night h2 {
+    top: 27vw;
+    width: 82vw;
+    aspect-ratio: 1459 / 766;
+  }
+
+  .nightHouse img {
+    width: 178%;
+    margin: 0 0 -5vw -37%;
+  }
+
+  .phone {
+    font-size: 15.4vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    transition-duration: 1ms !important;
+  }
+
+  .title,
+  .slide img {
+    transform: none;
+  }
+
+  .opening {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: calc(1 - var(--cleared) * 1.2);
+  }
+
+  .moves {
+    transform: none !important;
+  }
+}
