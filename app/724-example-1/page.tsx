@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Libre_Caslon_Display } from "next/font/google";
 
-import { GoldLight } from "@/components/shared/GoldLight";
-
+import { Builds } from "./_components/Builds";
 import { Film } from "./_components/Film";
-import { Numbers } from "./_components/Numbers";
-import { DeepPhoto, NightRise } from "./_components/Parallax";
-import { BUILDS, EMAIL, MODEL_CREDIT, PHONE, PHONE_HREF, SITE, SOCIALS } from "./content";
+import { HouseOpen } from "./_components/HouseOpen";
+import { DeepPhoto } from "./_components/Parallax";
+import { EMAIL, MODEL_CREDIT, PHONE, PHONE_HREF, SITE, SOCIALS } from "./content";
 import css from "./demo.module.css";
 
 // A concept page for a client pitch. Reached by link only: not in any menu, not indexed.
 export const metadata: Metadata = {
-  title: "7:24 Development | Built on the rock",
-  description: "Custom homes in East Texas. Scroll one up from bare dirt.",
+  title: "7:24 Development | Quality homes in East Texas",
+  description: "7:24 Development builds custom homes in East Texas. Scroll to watch one go up.",
   robots: { index: false, follow: false, nocache: true },
   appleWebApp: { title: "7:24 Development" },
 };
@@ -25,16 +24,15 @@ const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" })
 export default function Page() {
   return (
     <div className={`${caslon.variable} ${hanken.variable} ${css.page}`}>
-      <GoldLight />
       <header className={css.bar}>
         <a href="#top" className={css.logo} aria-label="7:24 Development, back to the top">
-          <span className={css["gold-brushed"]} />
+          <span />
         </a>
         <nav aria-label="Page">
           <a href="#homes">Homes</a>
           <a href="#about">About</a>
         </nav>
-        <a className={`${css.button} ${css["gold-brushed"]}`} href={PHONE_HREF}>
+        <a className={css.button} href={PHONE_HREF}>
           {PHONE}
         </a>
       </header>
@@ -42,45 +40,25 @@ export default function Page() {
       <main>
         <Film />
 
-        <Numbers>
-          <figure>
-            <blockquote>
-              “Everyone then who hears these words of mine and does them will be like a wise man who built his house on
-              the rock.”
-            </blockquote>
-            <figcaption>Matthew 7:24</figcaption>
-          </figure>
-        </Numbers>
-
-        <section className={css.builds} aria-label="What we build">
-          <ul>
-            {BUILDS.map((b) => (
-              <li key={b.name}>
-                {"src" in b ? (
-                  <DeepPhoto src={b.src} alt={b.alt} at={b.at} sizes="(max-width: 820px) 100vw, 42vw" />
-                ) : (
-                  <span role="img" aria-label="7:24 Escapes, Outdoor Living" className={`${css.escapes} ${css["gold-brushed"]}`} />
-                )}
-                <h3>{b.name}</h3>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Builds />
 
         <section id="about" className={css.about} aria-label="About">
           <div>
             <blockquote>“Construction is our specialty, but ministry is our calling.”</blockquote>
-            <p>David Roberts, 7:24 Development</p>
+            <p>David Roberts, owner</p>
             <dl>
               <div>
                 <dt>years of combined experience</dt>
-                <dd className={css["gold-text"]}>25+</dd>
+                <dd>25+</dd>
               </div>
               <div>
                 <dt>projects finished</dt>
-                <dd className={css["gold-text"]}>40</dd>
+                <dd>40</dd>
               </div>
             </dl>
+            <p className={css.name}>
+              The name comes from Matthew 7:24, where a wise man builds his house on the rock.
+            </p>
           </div>
           <DeepPhoto
             className={css.portrait}
@@ -90,18 +68,18 @@ export default function Page() {
           />
         </section>
 
-        <section id="contact" className={css.contact} aria-label="Contact">
-          <NightRise />
+        <HouseOpen>
           <div className={css.reach}>
+            <p>Call David</p>
             <a className={css.phone} href={PHONE_HREF}>
-              <span className={css["gold-text"]}>{PHONE}</span>
+              {PHONE}
             </a>
             <address>
               <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
               <span>Bullard, Texas</span>
             </address>
           </div>
-        </section>
+        </HouseOpen>
       </main>
 
       <footer className={css.footer}>

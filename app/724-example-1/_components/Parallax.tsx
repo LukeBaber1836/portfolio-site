@@ -33,34 +33,3 @@ export function DeepPhoto({
     </div>
   );
 }
-
-/** The last scene: brass letters come up between the sky and the house, and the light moves across them. */
-export function NightRise() {
-  const scene = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: scene, offset: ["start end", "end end"] });
-  const rise = useTransform(scrollYProgress, [0.4, 0.97], ["165%", "0%"]);
-  const light = useTransform(scrollYProgress, [0.6, 1], [0, 1]);
-  return (
-    <div ref={scene} className={css.night}>
-      <motion.h2 className={css.moves} style={{ y: rise }}>
-        <span className="sr-only">Let’s build yours.</span>
-        {(["a", "b"] as const).map((side) => (
-          <motion.picture key={side} style={side === "b" ? { opacity: light } : undefined} aria-hidden="true">
-            <source media="(max-width: 820px)" srcSet={`/724/brass/letters-sm-${side}.webp`} />
-            <img src={`/724/brass/letters-lg-${side}.webp`} alt="" loading="lazy" />
-          </motion.picture>
-        ))}
-      </motion.h2>
-      <picture className={css.nightHouse}>
-        <source media="(max-width: 820px)" srcSet="/724/stills/night-house-sm.webp" />
-        <img
-          src="/724/stills/night-house-lg.webp"
-          width={2560}
-          height={2200}
-          loading="lazy"
-          alt="The Brickhaven home at night, brick washed with light from the ground"
-        />
-      </picture>
-    </div>
-  );
-}

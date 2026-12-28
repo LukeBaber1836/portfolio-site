@@ -7,6 +7,7 @@ import { HOMES, LINES } from "../content";
 import css from "../demo.module.css";
 import { FilmPlayer } from "../player";
 import {
+  CLEAR,
   clearedAt,
   FPS,
   frameAt,
@@ -31,7 +32,7 @@ export function Film() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
-  const goToHome = useRef<(i: number) => void>(() => undefined);
+  const goTo = useRef<(screens: number) => void>(() => undefined);
 
   /** Index into LINES, or -1 while the camera is travelling. */
   const [line, setLine] = useState(-1);
@@ -156,8 +157,7 @@ export function Film() {
       if (scrolledAt) scrolledAt = performance.now();
     };
 
-    goToHome.current = (i) => {
-      const target = slideRest(i);
+    goTo.current = (target) => {
       if (reduced) window.scrollTo({ top: top + target * tall, behavior: "instant" });
       else glideTo(target, performance.now(), 2);
     };
@@ -241,8 +241,8 @@ export function Film() {
           <ul>
             {HOMES.map((h, i) => (
               <li key={h.name} data-on={Math.max(0, home) === i || undefined}>
-                <button type="button" onClick={() => goToHome.current(i)}>
-                  <span className={css["gold-text"]}>{h.name}</span>
+                <button type="button" onClick={() => goTo.current(slideRest(i))}>
+                  {h.name}
                 </button>
               </li>
             ))}
@@ -268,8 +268,24 @@ export function Film() {
           </picture>
         </div>
         <div className={css.title}>
-          <h1>Built on the rock.</h1>
-          <p>Custom homes in East Texas</p>
+          <h1>Quality homes in East Texas</h1>
+          <button type="button" className={css.scroll} aria-label="Scroll down" onClick={() => goTo.current(CLEAR + 0.1)}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <path id="scroll-ring" d="M60 14a46 46 0 1 1 0 92a46 46 0 1 1 0-92" />
+              </defs>
+              <g>
+                {[0, 20, 40, 60, 80].map((at) => (
+                  <text key={at}>
+                    <textPath href="#scroll-ring" startOffset={`${at}%`}>
+                      Scroll
+                    </textPath>
+                  </text>
+                ))}
+              </g>
+              <path d="M60 40v40M46 66l14 14l14-14" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>

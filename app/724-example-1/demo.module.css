@@ -1,10 +1,9 @@
-/* 7:24 Development concept. Pictures edge to edge, one serif line at a time, brass for the accents. */
+/* 7:24 Development concept. Pictures edge to edge, one serif line at a time, flat colour only. */
 
 .page {
   --ink: #0a0c18;
   --paper: #f3eee4;
   --quiet: rgb(243 238 228 / 0.72);
-  --brass: #cfa257;
   --bar: 84px;
   --gutter: clamp(20px, 4.4vw, 88px);
   --settle: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -30,53 +29,8 @@
 }
 
 .page :is(a, button):focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid currentColor;
   outline-offset: 4px;
-}
-
-/* ---------- brass ----------
-   A photo-real sheet of brushed brass (rendered, see brickhaven-flythrough/web/brass.py) sits behind
-   the shape. <GoldLight /> feeds the pointer in through --gx, so the reflections slide as you move;
-   on touch screens they slide with the scroll. */
-
-.gold-text,
-.gold-brushed {
-  --slide: calc(50% - var(--gx, -0.35) * 34%);
-  background-image: url("/724/brass/plate.webp");
-  background-repeat: repeat-x;
-  background-position: var(--slide) 40%;
-}
-
-.gold-text {
-  background-size: auto 420px;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* a lit top edge and a dark bottom one, so the letters have thickness */
-  filter: drop-shadow(0 -0.6px 0 rgb(255 238 196 / 0.55)) drop-shadow(0 1px 0.4px rgb(48 28 4 / 0.9));
-}
-
-.gold-brushed {
-  background-size: auto 190px;
-}
-
-@supports (animation-timeline: view()) {
-  @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    .gold-text,
-    .gold-brushed {
-      animation: roll linear both;
-      animation-timeline: view();
-    }
-  }
-}
-
-@keyframes roll {
-  from {
-    background-position: 8% 40%;
-  }
-  to {
-    background-position: 92% 40%;
-  }
 }
 
 /* ---------- header ---------- */
@@ -104,13 +58,14 @@
 }
 
 .logo {
-  filter: brightness(1.12) drop-shadow(0 1px 1px rgb(10 12 24 / 0.8));
+  color: var(--paper);
 }
 
 .logo span {
   display: block;
   width: 126px;
   height: 52px;
+  background: currentColor;
   -webkit-mask: url("/724/logo.svg") center / contain no-repeat;
   mask: url("/724/logo.svg") center / contain no-repeat;
 }
@@ -149,19 +104,15 @@
   min-height: 44px;
   padding-inline: 20px;
   border-radius: 3px;
-  color: #1d1204;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 16px;
   font-weight: 600;
-  text-shadow: 0 1px 0 rgb(255 233 184 / 0.45);
-  box-shadow:
-    inset 0 1px 0 rgb(255 240 204 / 0.7),
-    inset 0 -1px 0 rgb(74 45 8 / 0.55),
-    0 1px 2px rgb(0 0 0 / 0.5);
-  transition: filter 180ms ease-out;
+  transition: background-color 180ms ease-out;
 }
 
 .button:hover {
-  filter: brightness(1.12);
+  background: #fff;
 }
 
 /* ---------- film ---------- */
@@ -324,7 +275,7 @@
   left: var(--gutter);
   display: flex;
   gap: 40px;
-  align-items: baseline;
+  align-items: end;
   justify-content: space-between;
   opacity: calc(1 - var(--cleared) * 2.4);
   transform: translateY(calc(var(--cleared) * -14vh));
@@ -332,13 +283,43 @@
 }
 
 .title h1 {
-  font-size: min(10.6vw, 24vh);
-  line-height: 0.9;
+  max-width: 6.4em;
+  font-size: min(8.6vw, 16vh);
+  line-height: 1.02;
   letter-spacing: -0.025em;
 }
 
-.title p {
-  font-size: 18px;
+.scroll {
+  flex: none;
+  width: clamp(112px, 10vw, 168px);
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.scroll svg {
+  display: block;
+  width: 100%;
+}
+
+.scroll g {
+  fill: currentColor;
+  font-size: 15px;
+  font-weight: 500;
+  transform-origin: 60px 60px;
+  animation: turn 24s linear infinite;
+}
+
+.scroll svg > path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* the opening photo is dark up there already */
@@ -370,91 +351,30 @@
   cursor: pointer;
 }
 
-.gallery li button > span {
-  display: block;
-  opacity: 1;
-  transition: opacity 240ms ease-out;
+.gallery li button {
+  color: rgb(243 238 228 / 0.46);
+  transition: color 240ms ease-out;
 }
 
-.gallery li:not([data-on]) button > span {
-  background-image: none;
+.gallery li button:hover {
+  color: rgb(243 238 228 / 0.85);
+}
+
+.gallery li[data-on] button {
   color: var(--paper);
-  filter: none;
-  opacity: 0.46;
-}
-
-.gallery li:not([data-on]) button:hover > span {
-  opacity: 0.85;
 }
 
 .gallery > a {
   order: 1;
   margin-top: 28px;
   padding-block: 10px;
-  text-decoration-color: var(--brass);
+  text-decoration-color: currentColor;
 }
 
 .gallery > p {
   order: 2;
   margin-top: auto;
   color: var(--quiet);
-}
-
-/* ---------- 7:24 ---------- */
-
-.numbers {
-  position: relative;
-  height: 230svh;
-}
-
-.numbers > div {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.numbers canvas {
-  position: absolute;
-  inset: -13% 0 auto;
-  width: 100%;
-  height: 113%;
-  object-fit: cover;
-  object-position: 8% 50%;
-}
-
-.numbers > div::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(var(--ink), transparent 24%),
-    linear-gradient(to top, var(--ink), rgb(10 12 24 / 0.88) 26%, transparent 50%);
-}
-
-.numbers figure {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 11svh;
-  left: var(--gutter);
-  z-index: 1;
-  display: flex;
-  gap: 40px;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.numbers blockquote {
-  max-width: 24em;
-  font-size: clamp(28px, 2.9vw, 56px);
-  line-height: 1.16;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.numbers figcaption {
-  color: var(--quiet);
-  white-space: nowrap;
 }
 
 /* ---------- what we build ---------- */
@@ -473,56 +393,79 @@
   object-fit: cover;
 }
 
-.builds ul {
-  display: flex;
+.builds {
+  height: 360svh;
+}
+
+.builds > div {
+  position: sticky;
+  top: 0;
   height: 100svh;
-  min-height: 560px;
-}
-
-.builds li {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
   overflow: hidden;
-  transition: flex-grow 700ms var(--settle);
 }
 
-.builds li:hover {
-  flex-grow: 2.3;
-}
-
-.builds li .deep {
+/* each photo wipes up over the one before it */
+.build {
   position: absolute;
   inset: 0;
+  background: #17203d;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 800ms var(--settle);
 }
 
-.builds li::after {
+.build[data-on] {
+  clip-path: inset(0);
+}
+
+.build img {
+  object-fit: cover;
+  filter: saturate(0.86) contrast(1.03) brightness(0.94);
+}
+
+.builds > div::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(10 12 24 / 0.22) 50%, rgb(10 12 24 / 0.86));
+  background: linear-gradient(to right, rgb(10 12 24 / 0.9), rgb(10 12 24 / 0.74) 34%, transparent 72%);
   pointer-events: none;
 }
 
-.builds h3 {
+.builds ul {
   position: absolute;
-  bottom: clamp(24px, 5vh, 56px);
-  left: clamp(18px, 1.9vw, 36px);
+  bottom: clamp(28px, 6.4vh, 72px);
+  left: var(--gutter);
   z-index: 1;
-  font-size: clamp(27px, 2.35vw, 46px);
-  white-space: nowrap;
+}
+
+.builds li {
+  font-family: var(--serif);
+  font-size: min(7vw, 12.6vh);
+  line-height: 1;
+  letter-spacing: -0.018em;
+}
+
+.builds li button {
+  padding-block: 0.08em;
+  color: rgb(243 238 228 / 0.6);
+  text-align: left;
+  cursor: pointer;
+  transition: color 240ms ease-out;
+}
+
+.builds li[data-on] button {
+  color: var(--paper);
 }
 
 .escapes {
   position: absolute;
-  top: 44%;
-  left: 50%;
-  width: min(13vw, 230px);
+  top: 50%;
+  right: 12vw;
+  width: min(30vw, 56vh);
   aspect-ratio: 1;
-  background-size: auto 420px;
-  -webkit-mask: url("/724/brass/escapes.webp") center / contain no-repeat;
-  mask: url("/724/brass/escapes.webp") center / contain no-repeat;
-  transform: translate(-50%, -50%);
+  background: var(--paper);
+  -webkit-mask: url("/724/escapes.webp") center / contain no-repeat;
+  mask: url("/724/escapes.webp") center / contain no-repeat;
+  transform: translateY(-50%);
 }
 
 /* ---------- about ---------- */
@@ -570,6 +513,11 @@
   color: var(--quiet);
 }
 
+.about .name {
+  max-width: 34em;
+  margin-top: clamp(40px, 4vw, 72px);
+}
+
 .portrait {
   aspect-ratio: 4 / 5;
 }
@@ -577,70 +525,76 @@
 /* ---------- close ---------- */
 
 .contact {
+  --open: 0;
   position: relative;
+  height: 280svh;
 }
 
-.night {
-  position: relative;
+.contact > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
-  background: linear-gradient(var(--ink) 4%, #14203f 34%, #41597c 68%);
 }
 
-.night h2 {
+.contact h2 {
   position: absolute;
-  top: 28.4vw;
+  top: 15svh;
+  right: var(--gutter);
   left: var(--gutter);
-  width: 71vw;
-  aspect-ratio: 2400 / 378;
+  font-family: var(--serif);
+  font-size: min(8vw, 13svh);
+  line-height: 1;
+  letter-spacing: -0.018em;
+  text-align: center;
+  opacity: calc(1 - var(--open) * 5);
 }
 
-.night h2 picture {
+.window {
   position: absolute;
   inset: 0;
 }
 
-.night h2 img {
-  width: 100%;
-  height: auto;
+.window img {
+  object-fit: cover;
+  object-position: 50% 78%;
 }
 
-.nightHouse {
-  position: relative;
-  display: block;
-}
-
-.nightHouse img {
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: auto;
-  margin-bottom: -8vw;
-}
-
-.nightHouse::after {
+.window::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 12vw;
-  background: linear-gradient(transparent, var(--ink));
+  inset: 0;
+  background: linear-gradient(transparent 40%, rgb(10 12 24 / 0.86));
+  opacity: var(--open);
 }
 
 .reach {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 56px;
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(28px, 6vh, 68px);
+  left: var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: end;
-  justify-content: space-between;
-  padding: clamp(32px, 4vw, 72px) var(--gutter) clamp(48px, 6vw, 110px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.contact[data-open] .reach {
+  visibility: visible;
+  opacity: 1;
+}
+
+.reach p {
+  grid-column: 1 / -1;
+  font-size: 20px;
 }
 
 .phone {
-  font-size: clamp(56px, 8.6vw, 168px);
+  justify-self: start;
+  font-size: min(11vw, 22vh);
   white-space: nowrap;
-}
-
-.phone span {
-  display: block;
 }
 
 .reach address {
@@ -651,11 +605,7 @@
 
 .reach address a {
   padding-block: 8px;
-  text-decoration-color: var(--brass);
-}
-
-.reach address span {
-  color: var(--quiet);
+  text-decoration-color: currentColor;
 }
 
 .footer {
@@ -664,7 +614,7 @@
   gap: 16px 72px;
   align-items: start;
   justify-content: space-between;
-  padding: 0 var(--gutter) 40px;
+  padding: 40px var(--gutter);
   font-size: 14px;
 }
 
@@ -756,8 +706,8 @@
   }
 
   .title h1 {
-    max-width: 5em;
-    font-size: min(21vw, 14svh);
+    max-width: 6em;
+    font-size: min(16.4vw, 11svh);
   }
 
   .gallery {
@@ -774,50 +724,19 @@
     margin-top: 10px;
   }
 
-  .numbers {
-    height: 200svh;
-  }
-
-  .numbers canvas {
-    inset: 0;
-    height: 100%;
-    object-position: 50% 0;
-  }
-
-  .numbers > div::after {
-    background: linear-gradient(var(--ink), transparent 16%, transparent 44%, rgb(10 12 24 / 0.8) 66%, var(--ink));
-  }
-
-  .numbers figure {
-    bottom: 9svh;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .numbers blockquote {
-    font-size: min(7.2vw, 34px);
-  }
-
-  .builds ul {
-    flex-direction: column;
-    height: auto;
-    min-height: 0;
+  .builds > div::after {
+    background: linear-gradient(transparent 24%, rgb(10 12 24 / 0.86) 78%);
   }
 
   .builds li {
-    flex: none;
-    height: 38svh;
-    min-height: 240px;
-  }
-
-  .builds h3 {
-    bottom: 22px;
-    left: var(--gutter);
-    font-size: 36px;
+    font-size: min(12vw, 7.6svh);
   }
 
   .escapes {
-    width: 160px;
+    top: 32%;
+    right: 50%;
+    width: 52vw;
+    transform: translate(50%, -50%);
   }
 
   .about {
@@ -830,15 +749,17 @@
     font-size: min(11.4vw, 64px);
   }
 
-  .night h2 {
-    top: 27vw;
-    width: 82vw;
-    aspect-ratio: 1459 / 766;
+  .contact h2 {
+    font-size: 14vw;
   }
 
-  .nightHouse img {
-    width: 178%;
-    margin: 0 0 -5vw -37%;
+  .window img {
+    object-position: 56% 50%;
+  }
+
+  .reach {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .phone {
@@ -862,6 +783,10 @@
     -webkit-mask-image: none;
     mask-image: none;
     opacity: calc(1 - var(--cleared) * 1.2);
+  }
+
+  .scroll g {
+    animation: none;
   }
 
   .moves {
