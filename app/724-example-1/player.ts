@@ -1,7 +1,10 @@
-import { FPS, FRAMES, PIECE } from "./timeline";
+import { FPS, FRAMES, FRONT, PIECE } from "./timeline";
 
 export type FilmSize = "lg" | "sm";
 
+/** The build has its own clip, so scrubbing starts at the piece with the finished front in it. */
+const FIRST_PIECE = Math.floor(FRONT / PIECE);
+const STRIP_FROM = 272;
 const STRIP_STEP = 8;
 const STRIP_COLUMNS = 11;
 
@@ -18,7 +21,7 @@ export class FilmPlayer {
   private readonly urls: string[] = [];
   private readonly abort = new AbortController();
   private strip?: HTMLImageElement;
-  private wanted = 0;
+  private wanted = FRONT;
   private drawn = -1;
   private busy = false;
 
@@ -32,34 +35,37 @@ export class FilmPlayer {
     this.ctx.imageSmoothingQuality = "high";
   }
 
-  async load() {
+  /** Downloads start now; nothing is decoded until `quiet`, so the opening clip has the machine to itself. */
+  async load(quiet: Promise<void>) {
     const strip = new Image();
     strip.src = "/724/film/strip.webp";
-    strip.decode().then(
+    quiet.then(() => strip.decode()).then(
       () => {
         this.strip = strip;
         this.pump();
       },
       () => undefined,
     );
-    const left = Array.from({ length: Math.ceil(FRAMES / PIECE) }, (_, i) => i);
+    const left = Array.from({ length: Math.ceil(FRAMES / PIECE) - FIRST_PIECE }, (_, i) => FIRST_PIECE + i);
     const worker = async () => {
       while (left.length && !this.abort.signal.aborted) {
         // Fetch what the viewer needs next: the piece they are in, then the ones after it.
         const here = Math.floor(this.wanted / PIECE);
         left.sort((a, b) => rank(a, here) - rank(b, here));
         const piece = left.shift()!;
-        await this.fetchPiece(piece).catch(() => undefined);
+        await this.fetchPiece(piece, quiet).catch(() => undefined);
       }
     };
     await Promise.all([worker(), worker()]);
   }
 
-  private async fetchPiece(piece: number) {
+  private async fetchPiece(piece: number, quiet: Promise<void>) {
     const file = `/724/film/${this.size}-${piece}.mp4`;
     const res = await fetch(file, { signal: this.abort.signal });
     if (!res.ok) return;
-    const url = URL.createObjectURL(await res.blob());
+    const film = await res.blob();
+    await quiet;
+    const url = URL.createObjectURL(film);
     if (this.abort.signal.aborted) return URL.revokeObjectURL(url);
     this.urls.push(url);
     // A local copy scrubs fastest; where the browser refuses one, use the file itself.
@@ -88,7 +94,7 @@ export class FilmPlayer {
   }
 
   show(frame: number) {
-    this.wanted = Math.min(FRAMES - 1, Math.max(0, Math.round(frame)));
+    this.wanted = Math.min(FRAMES - 1, Math.max(FRONT, Math.round(frame)));
     this.pump();
   }
 
@@ -123,7 +129,7 @@ export class FilmPlayer {
 
   private drawStrip(frame: number) {
     if (!this.strip) return;
-    const i = Math.round(frame / STRIP_STEP);
+    const i = Math.round((frame - STRIP_FROM) / STRIP_STEP);
     const x = (i % STRIP_COLUMNS) * 320;
     const y = Math.floor(i / STRIP_COLUMNS) * 180;
     this.ctx.drawImage(this.strip, x, y, 320, 180, 0, 0, this.canvas.width, this.canvas.height);

@@ -9,12 +9,6 @@ const photo = (name: string) => `/724/photos/${name}.webp`;
 
 /** One line at a time over the film: shown from the first frame to the last. */
 export const LINES: { from: number; to: number; text: string }[] = [
-  { from: 0, to: 13, text: "Day one" },
-  { from: 18, to: 58, text: "Slab" },
-  { from: 66, to: 106, text: "Framing" },
-  { from: 114, to: 146, text: "Roof" },
-  { from: 154, to: 200, text: "Brick" },
-  { from: 250, to: 296, text: "Brickhaven, finished" },
   { from: 414, to: 456, text: "Gather around the fire." },
   { from: 518, to: 560, text: "Socialize in the kitchen." },
   { from: 650, to: 722, text: "Entertain outside." },

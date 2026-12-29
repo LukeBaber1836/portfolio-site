@@ -11,7 +11,7 @@ import css from "./demo.module.css";
 // A concept page for a client pitch. Reached by link only: not in any menu, not indexed.
 export const metadata: Metadata = {
   title: "7:24 Development | Quality homes in East Texas",
-  description: "7:24 Development builds custom homes in East Texas. Scroll to watch one go up.",
+  description: "7:24 Development builds custom homes in East Texas. Watch one go up, then take the tour.",
   robots: { index: false, follow: false, nocache: true },
   appleWebApp: { title: "7:24 Development" },
 };

@@ -7,10 +7,11 @@ import { HOMES, LINES } from "../content";
 import css from "../demo.module.css";
 import { FilmPlayer } from "../player";
 import {
-  CLEAR,
-  clearedAt,
   FPS,
   frameAt,
+  FRONT,
+  leavingAt,
+  nextRest,
   restingPoint,
   SCREENS,
   settledAt,
@@ -19,9 +20,9 @@ import {
   STOPS,
 } from "../timeline";
 
-/** The 4K stills that fade in over the film when it comes to rest. */
-const STILLS = [{ id: "start", frame: 0 }, ...STOPS];
 const COMPACT = "(max-width: 820px), (max-aspect-ratio: 1/1)";
+const MOTION = "(prefers-reduced-motion: no-preference)";
+const COMPACT_MOTION = `${MOTION} and (max-width: 820px), ${MOTION} and (max-aspect-ratio: 1/1)`;
 /** From this frame on, the gallery photos start loading. */
 const GALLERY_NEAR = 600;
 
@@ -31,15 +32,21 @@ export function Film() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const intro = useRef<HTMLVideoElement>(null);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
   const goTo = useRef<(screens: number) => void>(() => undefined);
+  const goOn = useRef<() => void>(() => undefined);
 
+  /** The build has played and the finished front is up. */
+  const [landed, setLanded] = useState(false);
   /** Index into LINES, or -1 while the camera is travelling. */
   const [line, setLine] = useState(-1);
   /** Gallery picture on show; -1 is still the film. */
   const [home, setHome] = useState(-1);
   const [galleryNear, setGalleryNear] = useState(false);
   const [settled, setSettled] = useState(false);
+  /** The arrow is up: at every stop in the house, and gone from the gallery on. */
+  const [arrow, setArrow] = useState(false);
 
   useEffect(() => {
     const root = section.current!;
@@ -47,7 +54,7 @@ export function Film() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const size = matchMedia(COMPACT).matches ? "sm" : "lg";
     const player = reduced ? null : new FilmPlayer(canvas.current!, size);
-    const stills = STILLS.map(({ id, frame }) => ({
+    const stills = STOPS.map(({ id, frame }) => ({
       frame,
       src: `/724/stills/${id}-${size}.webp`,
       el: pinned.querySelector<HTMLImageElement>(`[data-still="${id}"]`)!,
@@ -60,7 +67,40 @@ export function Film() {
     let previousY = window.scrollY;
     let scrolledAt = 0;
     let touching = false;
+    let step = { at: -400, to: 0 };
     let glide: { from: number; to: number; start: number; duration: number } | null = null;
+
+    const clip = intro.current!;
+    const gone = new AbortController();
+    let isLanded = false;
+    let settleDown = () => {};
+    const quiet = new Promise<void>((resolve) => (settleDown = resolve));
+    let clipOff = false;
+    let fetching = false;
+    /** The build gets the whole connection first; the rest of the film waits its turn. */
+    const fetchFilm = () => {
+      if (fetching || gone.signal.aborted) return;
+      fetching = true;
+      void player?.load(quiet);
+    };
+    const land = () => {
+      if (isLanded || gone.signal.aborted) return;
+      isLanded = true;
+      clip.pause();
+      setLanded(true);
+      settleDown();
+      fetchFilm();
+    };
+    clip.addEventListener("canplaythrough", fetchFilm, { signal: gone.signal });
+    clip.addEventListener("ended", land, { signal: gone.signal });
+    if (clip.readyState === 4) fetchFilm();
+    // Low Power Mode refuses to play it, and a slow line may never get it going: show the house instead.
+    if (clip.ended || reduced) land();
+    else clip.play().catch(land);
+    const giveUp = [
+      setTimeout(() => clip.currentTime === 0 && land(), 5000),
+      setTimeout(land, 11000),
+    ];
 
     let top = 0;
     let tall = 1;
@@ -78,6 +118,7 @@ export function Film() {
       const still = 500 + 900 * Math.min(1, Math.abs(to - from) / tall);
       const duration = frames < 1 ? still : Math.min(4600, Math.max(600, (frames / FPS / pace) * 1000));
       glide = { from, to, start: now, duration };
+      direction = to < from ? -1 : 1;
     };
 
     const paint = (now: number) => {
@@ -97,6 +138,7 @@ export function Film() {
       }
 
       const s = screens();
+      if (!isLanded && s > 0.02) land();
       let target = frameAt(s);
       if (reduced) {
         target = stills.reduce((a, b) => (Math.abs(b.frame - target) < Math.abs(a.frame - target) ? b : a)).frame;
@@ -108,14 +150,19 @@ export function Film() {
       const frame = Math.round(shown);
       player?.show(frame);
       for (const still of stills) {
-        if (Math.abs(still.frame - frame) < 180 && !still.el.getAttribute("src")) still.el.src = still.src;
-        still.el.toggleAttribute("data-on", reduced ? still.frame === frame : shown === still.frame);
+        if (fetching && Math.abs(still.frame - frame) < 180 && !still.el.getAttribute("src")) still.el.src = still.src;
+        still.el.toggleAttribute("data-on", isLanded && (reduced ? still.frame === frame : shown === still.frame));
+      }
+      // The clip's last frame stays up until the film underneath can take over.
+      if (isLanded && !clipOff && (frame !== FRONT || player?.isShowing(FRONT))) {
+        clipOff = true;
+        clip.toggleAttribute("data-off", true);
       }
 
-      const cleared = clearedAt(s);
+      const leaving = leavingAt(s);
       const settle = settledAt(s);
-      pinned.toggleAttribute("data-cleared", cleared === 1);
-      pinned.style.setProperty("--cleared", cleared.toFixed(4));
+      pinned.toggleAttribute("data-away", leaving === 1);
+      pinned.style.setProperty("--leaving", leaving.toFixed(4));
       pinned.style.setProperty("--settled", settle.toFixed(4));
       let current = -1;
       slides.current.forEach((el, i) => {
@@ -124,7 +171,9 @@ export function Film() {
         if (p > 0.5) current = i;
       });
 
-      setLine(cleared < 0.9 || settle > 0.02 ? -1 : LINES.findIndex((l) => frame >= l.from && frame <= l.to));
+      const caption = settle > 0.02 ? -1 : LINES.findIndex((l) => frame >= l.from && frame <= l.to);
+      setLine(caption);
+      setArrow(isLanded && (leaving < 0.3 || caption >= 0));
       setHome(current);
       setSettled(settle > 0.8);
       if (frame > GALLERY_NEAR) setGalleryNear(true);
@@ -161,6 +210,19 @@ export function Film() {
       if (reduced) window.scrollTo({ top: top + target * tall, behavior: "instant" });
       else glideTo(target, performance.now(), 2);
     };
+    goOn.current = () => {
+      const now = performance.now();
+      // A double click is one step, not two. On a phone the second tap has just stopped the flight, so pick it up again.
+      if (now - step.at < 400) {
+        if (!glide) goTo.current(step.to);
+        return;
+      }
+      if (glide && now - glide.start < glide.duration / 2) return;
+      const next = nextRest(glide ? (glide.to - top) / tall : screens());
+      if (next === null) return;
+      step = { at: now, to: next };
+      goTo.current(next);
+    };
 
     // Only runs while the film is on screen.
     const watcher = new IntersectionObserver(([entry]) => {
@@ -169,12 +231,13 @@ export function Film() {
         remeasure();
         last = performance.now();
         raf = requestAnimationFrame(paint);
+      } else {
+        glide = null;
       }
     });
     watcher.observe(root);
     const resizer = new ResizeObserver(remeasure);
     resizer.observe(pinned);
-    void player?.load();
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", interrupt, { passive: true });
@@ -186,6 +249,8 @@ export function Film() {
       cancelAnimationFrame(raf);
       watcher.disconnect();
       resizer.disconnect();
+      gone.abort();
+      giveUp.forEach(clearTimeout);
       player?.destroy();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", interrupt);
@@ -202,7 +267,7 @@ export function Film() {
       id="top"
       className={css.film}
       style={{ "--screens": SCREENS } as React.CSSProperties}
-      aria-label="The Brickhaven house, built and toured as you scroll"
+      aria-label="The Brickhaven house, built as the page opens and toured as you scroll"
     >
       {/* Where the header's "Homes" link lands: the film, settled in its frame. */}
       <div id="homes" className={css.homesMark} style={{ "--at": slideRest(-1) } as React.CSSProperties} />
@@ -210,8 +275,29 @@ export function Film() {
       <div ref={stage} className={css.stage}>
         <div className={css.screen}>
           <canvas ref={canvas} aria-hidden="true" />
-          {STILLS.map(({ id }) => (
-            <img key={id} data-still={id} alt="" />
+          <video
+            ref={intro}
+            poster="/724/film/intro.webp"
+            width={1920}
+            height={1080}
+            preload="auto"
+            autoPlay
+            muted
+            playsInline
+            disablePictureInPicture
+            disableRemotePlayback
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            <source media={COMPACT_MOTION} src="/724/film/intro-sm.mp4" type="video/mp4" />
+            <source media={MOTION} src="/724/film/intro-lg.mp4" type="video/mp4" />
+          </video>
+          {STOPS.map(({ id }, i) => (
+            <img
+              key={id}
+              data-still={id}
+              alt={i ? "" : "The finished Brickhaven home by day: brick gables, a curved front walk and an oak in fall"}
+            />
           ))}
           {HOMES.map((h, i) => (
             <div
@@ -236,6 +322,36 @@ export function Film() {
           ))}
         </div>
 
+        <div className={css.title} data-in={landed || undefined}>
+          <h1>Quality homes in East Texas</h1>
+        </div>
+
+        {/* The same corner at every stop, so you can click through the house without moving. */}
+        <button
+          type="button"
+          className={css.scroll}
+          data-on={arrow || undefined}
+          inert={settled}
+          aria-label="Next"
+          onClick={() => goOn.current()}
+        >
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <path id="scroll-ring" d="M60 14a46 46 0 1 1 0 92a46 46 0 1 1 0-92" />
+            </defs>
+            <g>
+              {[0, 20, 40, 60, 80].map((at) => (
+                <text key={at}>
+                  <textPath href="#scroll-ring" startOffset={`${at}%`}>
+                    Scroll
+                  </textPath>
+                </text>
+              ))}
+            </g>
+            <path d="M60 40v40M46 66l14 14l14-14" />
+          </svg>
+        </button>
+
         <div className={css.gallery} inert={!settled}>
           <h2 className="sr-only">Homes</h2>
           <ul>
@@ -255,37 +371,6 @@ export function Film() {
           <a href={HOMES[Math.max(0, home)].href} target="_blank" rel="noreferrer">
             See {HOMES[Math.max(0, home)].name}
           </a>
-        </div>
-
-        <div className={css.opening}>
-          <picture>
-            <source media={COMPACT} srcSet="/724/stills/opening-sm.webp" />
-            <img
-              src="/724/stills/opening-lg.webp"
-              alt="The Brickhaven home at dusk, brick lit from the ground, under an oak in fall"
-              fetchPriority="high"
-            />
-          </picture>
-        </div>
-        <div className={css.title}>
-          <h1>Quality homes in East Texas</h1>
-          <button type="button" className={css.scroll} aria-label="Scroll down" onClick={() => goTo.current(CLEAR + 0.1)}>
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <defs>
-                <path id="scroll-ring" d="M60 14a46 46 0 1 1 0 92a46 46 0 1 1 0-92" />
-              </defs>
-              <g>
-                {[0, 20, 40, 60, 80].map((at) => (
-                  <text key={at}>
-                    <textPath href="#scroll-ring" startOffset={`${at}%`}>
-                      Scroll
-                    </textPath>
-                  </text>
-                ))}
-              </g>
-              <path d="M60 40v40M46 66l14 14l14-14" />
-            </svg>
-          </button>
         </div>
       </div>
     </section>

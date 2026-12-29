@@ -129,8 +129,10 @@
 }
 
 .stage {
-  --cleared: 0;
+  --leaving: 0;
   --settled: 0;
+  --arrow: clamp(112px, 10vw, 168px);
+  --foot: clamp(24px, 5vh, 56px);
   position: sticky;
   top: 0;
   height: var(--stage);
@@ -146,13 +148,21 @@
   overflow: hidden;
 }
 
-.screen > :is(canvas, img) {
+.screen > :is(canvas, video, img) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
   object-fit: cover;
+}
+
+.screen video[data-off] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms ease-out,
+    visibility 0s 240ms;
 }
 
 .screen img[data-still] {
@@ -184,7 +194,7 @@
   filter: saturate(0.86) contrast(1.03) brightness(0.94);
 }
 
-/* keeps the line readable on bright rooms, and leaves the rest of the picture alone */
+/* keeps the line and the arrow readable on bright rooms, and leaves the rest of the picture alone */
 .shade {
   position: absolute;
   inset: 0;
@@ -196,13 +206,15 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    120% 92% at 0 100%,
-    rgb(10 12 24 / 0.86),
-    rgb(10 12 24 / 0.62) 32%,
-    rgb(10 12 24 / 0.2) 62%,
-    transparent 82%
-  );
+  background:
+    radial-gradient(
+      120% 92% at 0 100%,
+      rgb(10 12 24 / 0.86),
+      rgb(10 12 24 / 0.62) 32%,
+      rgb(10 12 24 / 0.2) 62%,
+      transparent 82%
+    ),
+    radial-gradient(circle calc(var(--arrow) * 2.6) at 100% 100%, rgb(10 12 24 / 0.72), rgb(10 12 24 / 0.5) 45%, transparent);
   opacity: 0;
   transition: opacity 420ms ease-out;
 }
@@ -236,65 +248,68 @@
   transition: opacity 520ms ease-out 80ms;
 }
 
-/* the finished house, cleared away from the roof down */
-.opening {
+/* comes in once the build has played, and lets go as the camera sets off */
+.title {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(
-    transparent calc(var(--cleared) * 140% - 40%),
-    #000 calc(var(--cleared) * 140%)
-  );
-  mask-image: linear-gradient(transparent calc(var(--cleared) * 140% - 40%), #000 calc(var(--cleared) * 140%));
+  display: flex;
+  align-items: end;
+  padding: 0 var(--gutter) var(--foot);
+  background: linear-gradient(transparent 58%, rgb(10 12 24 / 0.8));
+  opacity: calc(1 - var(--leaving) * 1.3);
+  visibility: hidden;
   pointer-events: none;
 }
 
-.stage[data-cleared] :is(.opening, .title) {
+.title[data-in] {
+  visibility: visible;
+  animation: arrive 700ms ease-out;
+}
+
+.title[data-in] > * {
+  animation: rise 900ms var(--settle) backwards;
+}
+
+.stage[data-away] .title {
   visibility: hidden;
 }
 
-.opening img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
 }
 
-.opening::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 62%, rgb(10 12 24 / 0.72));
-}
-
-.title {
-  position: absolute;
-  right: var(--gutter);
-  bottom: clamp(28px, 6vh, 68px);
-  left: var(--gutter);
-  display: flex;
-  gap: 40px;
-  align-items: end;
-  justify-content: space-between;
-  opacity: calc(1 - var(--cleared) * 2.4);
-  transform: translateY(calc(var(--cleared) * -14vh));
-  pointer-events: none;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
 }
 
 .title h1 {
-  max-width: 6.4em;
-  font-size: min(8.6vw, 16vh);
-  line-height: 1.02;
+  font-size: min(7vw, 15vh);
+  white-space: nowrap;
   letter-spacing: -0.025em;
 }
 
+/* only faded while the camera moves, so a keyboard keeps its place on it */
 .scroll {
-  flex: none;
-  width: clamp(112px, 10vw, 168px);
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--foot);
+  width: var(--arrow);
   border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-in;
+}
+
+.scroll[data-on] {
+  opacity: 1;
   cursor: pointer;
   pointer-events: auto;
+  transition: opacity 520ms ease-out 200ms;
 }
 
 .scroll svg {
@@ -320,11 +335,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-/* the opening photo is dark up there already */
-.page:has(.stage:not([data-cleared])) .bar::before {
-  opacity: 0.5;
 }
 
 /* ---------- homes: the film's frame becomes the gallery ---------- */
@@ -668,6 +678,8 @@
     --band: calc(min(108vw, 56svh) * (1 - var(--settled)) + min(80vw, 40svh) * var(--settled));
     --rest: calc(45% - min(108vw, 56svh) / 2);
     --fade: calc((1 - var(--settled)) * 15%);
+    --arrow: min(22vw, 132px);
+    --foot: 22px;
   }
 
   .screen {
@@ -695,19 +707,18 @@
     white-space: normal;
   }
 
-  .opening img {
-    object-position: 50% 50%;
-  }
-
   .title {
-    flex-direction: column;
-    gap: 18px;
-    align-items: flex-start;
+    top: calc(var(--rest) + min(108vw, 56svh) - 2px);
+    bottom: auto;
+    padding-bottom: 0;
+    background: none;
   }
 
   .title h1 {
     max-width: 6em;
-    font-size: min(16.4vw, 11svh);
+    font-size: min(12.8vw, 7.4svh);
+    line-height: 1.02;
+    white-space: normal;
   }
 
   .gallery {
@@ -767,6 +778,17 @@
   }
 }
 
+/* tall phones have room for a bigger title over the arrow */
+@media (max-aspect-ratio: 1/2) {
+  .stage {
+    --arrow: 25vw;
+  }
+
+  .title h1 {
+    font-size: min(15.6vw, 8.6svh);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page *,
   .page *::before,
@@ -774,17 +796,12 @@
     transition-duration: 1ms !important;
   }
 
-  .title,
   .slide img {
     transform: none;
   }
 
-  .opening {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: calc(1 - var(--cleared) * 1.2);
-  }
-
+  .title[data-in],
+  .title[data-in] > *,
   .scroll g {
     animation: none;
   }
