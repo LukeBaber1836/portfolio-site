@@ -62,6 +62,17 @@ const Home = () => {
       <div className="pb-6 xl:pb-[6dvh]">
         <Stats />
       </div>
+      {/* Google's OAuth review requires the privacy link on the homepage. Absolute, so it adds no height. */}
+      <div className="absolute inset-x-0 bottom-0 xl:bottom-1">
+        <nav aria-label="Legal" className="container mx-auto flex justify-end gap-4 text-[11px] leading-none text-fg-2">
+          <Link href="/privacy" className="inline-flex h-6 items-center transition-colors hover:text-white">
+            Privacy
+          </Link>
+          <Link href="/terms" className="inline-flex h-6 items-center transition-colors hover:text-white">
+            Terms
+          </Link>
+        </nav>
+      </div>
     </section>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, LoaderCircle, Mail, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -75,6 +76,18 @@ const Contact = () => {
             </li>
           ))}
         </ul>
+
+        <p className="mt-6 text-sm leading-6 text-fg-2">
+          Clients use the portal to follow projects, share files, and pay invoices.
+        </p>
+        <nav aria-label="Legal" className="mt-1 flex flex-wrap gap-x-6 text-sm">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center text-fg-2 transition-colors hover:text-white">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="inline-flex min-h-11 items-center text-fg-2 transition-colors hover:text-white">
+            Terms of Service
+          </Link>
+        </nav>
       </div>
 
       <div className="rounded-xl border border-line bg-surface p-5 sm:p-8">

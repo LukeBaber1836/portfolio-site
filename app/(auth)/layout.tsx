@@ -21,6 +21,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:items-center sm:pt-0">
           <div className="app-enter w-full max-w-sm">{children}</div>
         </main>
+        <p className="px-5 pb-8 text-center text-xs leading-5 text-fg-2">
+          By using the portal, you agree to the{" "}
+          <Link href="/terms" className="text-white underline-offset-4 hover:underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-white underline-offset-4 hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </>
   );

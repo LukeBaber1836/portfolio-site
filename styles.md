@@ -140,6 +140,8 @@ same system (see §4). Only `.clay` survives, for `ui/link-preview`.
 - Gold: primary CTAs `Button` default (brushed); secondary `outlineGold`; one display phrase per view may use `gold-text`
   (brushed metal clipped to glyphs, sheen follows the pointer via GoldLight): the home name, the Services headline. Photo ring = flat brushed-gold SVG gradient stroke, no glow filter.
 - Building blocks: `SectionIntro` (gold-dot label + title + lede), `Reveal` (in-view fade-up), `FinalCTA`, `CopyEmailButton`, `site-grid` hero backdrop. Project data lives in `components/site/projects.tsx`.
+- No site footer. Privacy/Terms links: 11px at the bottom right of the homepage (absolute, adds no height; Google OAuth review requires the privacy link there, so keep it), under the contact details, and on the sign-in pages.
+- `/privacy` and `/terms` share `LegalPage` (sticky contents list, hairline sections, `LegalRows`). Update the policy when an integration, cookie, or stored field changes.
 - Homepage layout is the user's (hero + photo + stats + GitHub background); change styling there, not structure.
 - Copy: short and direct. Focus is websites + automation; other services are a secondary row.
 - Motion: route change `template.tsx` 250ms slide+blur (page tokens). Stagger patterns: Socials, GitHub grid.
