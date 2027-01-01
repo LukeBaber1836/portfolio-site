@@ -58,11 +58,13 @@ export function Film() {
       frame,
       src: `/724/stills/${id}-${size}.webp`,
       el: pinned.querySelector<HTMLImageElement>(`[data-still="${id}"]`)!,
+      retryAt: 0,
     }));
 
     let raf = 0;
     let last = 0;
     let shown = -1;
+    let restedAt = 0;
     let direction: 1 | -1 = 1;
     let previousY = window.scrollY;
     let scrolledAt = 0;
@@ -149,9 +151,23 @@ export function Film() {
 
       const frame = Math.round(shown);
       player?.show(frame);
+      if (shown !== target) restedAt = now;
       for (const still of stills) {
-        if (fetching && Math.abs(still.frame - frame) < 180 && !still.el.getAttribute("src")) still.el.src = still.src;
-        still.el.toggleAttribute("data-on", isLanded && (reduced ? still.frame === frame : shown === still.frame));
+        const { el } = still;
+        if (fetching && Math.abs(still.frame - frame) < 180 && !el.getAttribute("src") && now > still.retryAt) {
+          el.src = still.src;
+        }
+        // A picture that did not make it gets another go, and never shows as a broken one.
+        const broken = el.complete && !!el.getAttribute("src") && !el.naturalWidth;
+        if (broken) {
+          el.removeAttribute("src");
+          still.retryAt = now + 1500;
+        }
+        const here = reduced ? still.frame === frame : shown === still.frame;
+        // Wait for the film to arrive at the same view, so the sharp picture only sharpens it.
+        const arrived = reduced || player?.isShowing(still.frame) || now - restedAt > 700;
+        const on = isLanded && here && arrived && el.complete && el.naturalWidth > 0;
+        el.toggleAttribute("data-on", on);
       }
       // The clip's last frame stays up until the film underneath can take over.
       if (isLanded && !clipOff && (frame !== FRONT || player?.isShowing(FRONT))) {
@@ -202,7 +218,7 @@ export function Film() {
     };
     const onTouchEnd = () => {
       touching = false;
-      void player?.wake();
+      player?.wake();
       if (scrolledAt) scrolledAt = performance.now();
     };
 
