@@ -9,11 +9,11 @@ const photo = (name: string) => `/724/photos/${name}.webp`;
 
 /** One line at a time over the film: shown from the first frame to the last. */
 export const LINES: { from: number; to: number; text: string }[] = [
-  { from: 414, to: 456, text: "Gather around the fire." },
-  { from: 518, to: 560, text: "Socialize in the kitchen." },
-  { from: 650, to: 722, text: "Entertain outside." },
-  { from: 812, to: 868, text: "Brick all around." },
-  { from: 938, to: 984, text: "Welcome home" },
+  { from: 498, to: 544, text: "Gather around the fire." },
+  { from: 620, to: 668, text: "Socialize in the kitchen." },
+  { from: 858, to: 926, text: "Entertain outside." },
+  { from: 1190, to: 1244, text: "Brick all around." },
+  { from: 1335, to: 1373, text: "Welcome home" },
 ];
 
 /** The first one takes over from the film: same house, same spot, for real. */
@@ -60,4 +60,4 @@ export const SOCIALS = [
 
 /** Required by the licence of the vehicle models in the film (CC BY 4.0). */
 export const MODEL_CREDIT =
-  "Includes 3D models by thesidekick (Hyundai Excavator), EddyNL (Caterpillar Skid Steer Loader), chimeracreations (JCB Backhoe Loader 3CX), andrej.grave (Cement Mixer) and i.aleksey.yakovlev (Wheelbarrow), from Sketchfab, CC BY 4.0. Modified.";
+  "Includes 3D models by thesidekick (Hyundai Excavator), EddyNL (Caterpillar Skid Steer Loader), alban (Toyota pickup), andrej.grave (Cement Mixer) and i.aleksey.yakovlev (Wheelbarrow), from Sketchfab, CC BY 4.0. Modified.";

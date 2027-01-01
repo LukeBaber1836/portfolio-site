@@ -24,7 +24,7 @@ const COMPACT = "(max-width: 820px), (max-aspect-ratio: 1/1)";
 const MOTION = "(prefers-reduced-motion: no-preference)";
 const COMPACT_MOTION = `${MOTION} and (max-width: 820px), ${MOTION} and (max-aspect-ratio: 1/1)`;
 /** From this frame on, the gallery photos start loading. */
-const GALLERY_NEAR = 600;
+const GALLERY_NEAR = 900;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -116,7 +116,7 @@ export function Film() {
       const to = Math.round(top + target * tall);
       const frames = Math.abs(frameAt(target) - frameAt(screens()));
       const still = 500 + 900 * Math.min(1, Math.abs(to - from) / tall);
-      const duration = frames < 1 ? still : Math.min(4600, Math.max(600, (frames / FPS / pace) * 1000));
+      const duration = frames < 1 ? still : Math.min(5600, Math.max(600, (frames / FPS / pace) * 1000));
       glide = { from, to, start: now, duration };
       direction = to < from ? -1 : 1;
     };

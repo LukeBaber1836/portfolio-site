@@ -4,27 +4,27 @@
  */
 
 export const FPS = 24;
-export const FRAMES = 984;
-/** The film is served in pieces of 123 frames, so the start is ready before the end has loaded. */
-export const PIECE = 123;
+export const FRAMES = 1374;
+/** The film is served in pieces of 125 frames, so the start is ready before the end has loaded. */
+export const PIECE = 125;
 /** The finished front by day. The build before it plays by itself when the page opens. */
 export const FRONT = 276;
 
 /** The sharp frames the page comes to rest on. */
 export const STOPS = [
   { id: "front-day", frame: FRONT },
-  { id: "living", frame: 438 },
-  { id: "kitchen", frame: 540 },
-  { id: "porch", frame: 690 },
-  { id: "garage", frame: 846 },
-  { id: "front-night", frame: 972 },
+  { id: "living", frame: 523 },
+  { id: "kitchen", frame: 644 },
+  { id: "porch", frame: 894 },
+  { id: "garage", frame: 1222 },
+  { id: "front-end", frame: 1369 },
 ] as const;
 
 type Leg = { start: number; length: number; from: number; to: number };
 
 /** Short enough that one notch of a mouse wheel leaves the stop and flies on. */
 const HOLD = 0.2;
-const TRAVEL = [1.5, 1.05, 1.45, 1.45, 1.25];
+const TRAVEL = [2.1, 1.1, 2.1, 2.6, 1.3];
 
 /** Holds and flights take turns: LEGS[2 * i] is the hold on stop `i`. */
 const LEGS: Leg[] = [];
