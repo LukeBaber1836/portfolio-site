@@ -106,6 +106,7 @@ export function AppShell({
   storageUrl,
   topbar,
   banner,
+  scopeKey,
   children,
 }: {
   area: "Admin" | "Client Portal";
@@ -115,6 +116,8 @@ export function AppShell({
   storageUrl?: string;
   topbar?: React.ReactNode;
   banner?: React.ReactNode;
+  /** Optional context key (e.g. active client id) to replay the enter transition & reset page state on switch. */
+  scopeKey?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -229,7 +232,7 @@ export function AppShell({
         </header>
         <CloseOnNavigate pathname={pathname} />
         <GoldLight />
-        <div key={pathname} className="app-enter mx-auto w-full max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
+        <div key={scopeKey ? `${scopeKey}:${pathname}` : pathname} className="app-enter mx-auto w-full max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
           {children}
         </div>
       </SidebarInset>

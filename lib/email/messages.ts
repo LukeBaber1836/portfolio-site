@@ -23,6 +23,24 @@ export const emails = {
     };
   },
 
+  portalAccessAdded(p: { name: string; email: string; company: string; clientId: string }): EmailContent {
+    return {
+      subject: `${p.company} is now in your client portal`,
+      preview: `You can now switch to ${p.company} using your existing portal login.`,
+      heading: `${p.company} has been added`,
+      greeting: `Hi ${firstName(p.name)},`,
+      paragraphs: [
+        `I've added ${p.company} to your existing client portal login (${p.email}).`,
+        "You can sign in the same way you already do and switch between businesses anytime from the top bar.",
+      ],
+      cta: {
+        label: `Open ${p.company}`,
+        href: url(`/portal/switch?client=${encodeURIComponent(p.clientId)}&next=%2Fportal`),
+      },
+      footnote: `Sent to ${p.email}. If you weren't expecting this, you can reply directly to let me know.`,
+    };
+  },
+
   otp(p: { name?: string | null; code: string; type: string }): EmailContent {
     const purpose =
       p.type === "forget-password"
@@ -43,6 +61,7 @@ export const emails = {
 
   invoiceSent(p: {
     name: string;
+    company?: string | null;
     number: string | null;
     totalCents: number;
     dueDate: string | null;
@@ -51,13 +70,14 @@ export const emails = {
   }): EmailContent {
     return {
       subject: `New invoice ${p.number ?? ""} — ${formatMoney(p.totalCents)}`.replace("  ", " "),
-      preview: `Invoice for ${formatMoney(p.totalCents)}, due ${formatDate(p.dueDate)}.`,
+      preview: `Invoice${p.company ? ` for ${p.company}` : ""} for ${formatMoney(p.totalCents)}, due ${formatDate(p.dueDate)}.`,
       heading: "You have a new invoice",
       greeting: `Hi ${firstName(p.name)},`,
       paragraphs: [
-        "A new invoice is ready in your portal. You can see exactly which hours and items it covers, and pay securely by card or bank transfer.",
+        `A new invoice${p.company ? ` for ${p.company}` : ""} is ready in your portal. You can see exactly which hours and items it covers, and pay securely by card or bank transfer.`,
       ],
       rows: [
+        ...(p.company ? [{ label: "Account", value: p.company }] : []),
         { label: "Invoice", value: p.number ?? "—" },
         { label: "Due", value: formatDate(p.dueDate) },
         { label: "Amount due", value: formatMoney(p.totalCents), strong: true },
@@ -67,14 +87,15 @@ export const emails = {
     };
   },
 
-  paymentThanks(p: { name: string; number: string | null; amountCents: number; invoiceId: string }): EmailContent {
+  paymentThanks(p: { name: string; company?: string | null; number: string | null; amountCents: number; invoiceId: string }): EmailContent {
     return {
       subject: `Payment received — thank you!`,
       preview: `We received ${formatMoney(p.amountCents)} for invoice ${p.number ?? ""}.`,
       heading: "Payment received — thank you!",
       greeting: `Hi ${firstName(p.name)},`,
-      paragraphs: ["Your payment has been received. I really appreciate your business."],
+      paragraphs: [`Your payment${p.company ? ` for ${p.company}` : ""} has been received. I really appreciate your business.`],
       rows: [
+        ...(p.company ? [{ label: "Account", value: p.company }] : []),
         { label: "Invoice", value: p.number ?? "—" },
         { label: "Amount paid", value: formatMoney(p.amountCents), strong: true },
       ],
@@ -95,6 +116,7 @@ export const emails = {
 
   invoiceReminder(p: {
     name: string;
+    company?: string | null;
     number: string | null;
     amountDueCents: number;
     dueDate: string | null;
@@ -114,6 +136,7 @@ export const emails = {
           : "Just a quick reminder that this invoice is coming due soon.",
       ],
       rows: [
+        ...(p.company ? [{ label: "Account", value: p.company }] : []),
         { label: "Invoice", value: p.number ?? "—" },
         { label: "Due", value: formatDate(p.dueDate) },
         { label: "Amount due", value: formatMoney(p.amountDueCents), strong: true },
@@ -175,21 +198,28 @@ export const emails = {
 
   weeklySummary(p: {
     name: string;
+    company?: string | null;
+    clientId?: string;
     weekLabel: string;
     rows: { project: string; seconds: number }[];
     totalSeconds: number;
   }): EmailContent {
+    const hoursHref = p.clientId
+      ? url(`/portal/switch?client=${encodeURIComponent(p.clientId)}&next=%2Fportal%2Fhours`)
+      : url("/portal/hours");
     return {
-      subject: `Your weekly summary — ${formatHours(p.totalSeconds)} logged`,
-      preview: `Here's what I worked on for you ${p.weekLabel}.`,
-      heading: "Your weekly summary",
+      subject: p.company
+        ? `Weekly summary for ${p.company} — ${formatHours(p.totalSeconds)} logged`
+        : `Your weekly summary — ${formatHours(p.totalSeconds)} logged`,
+      preview: `Here's what I worked on${p.company ? ` for ${p.company}` : " for you"} ${p.weekLabel}.`,
+      heading: p.company ? `Weekly summary · ${p.company}` : "Your weekly summary",
       greeting: `Hi ${firstName(p.name)},`,
-      paragraphs: [`Here's the time I logged on your projects ${p.weekLabel}.`],
+      paragraphs: [`Here's the time I logged on ${p.company ? `${p.company}'s` : "your"} projects ${p.weekLabel}.`],
       rows: [
         ...p.rows.map((r) => ({ label: r.project, value: formatHours(r.seconds) })),
         { label: "Total", value: formatHours(p.totalSeconds), strong: true },
       ],
-      cta: { label: "See the details", href: url("/portal/hours") },
+      cta: { label: "See the details", href: hoursHref },
       footnote: "You can turn off weekly summaries in your portal settings.",
     };
   },

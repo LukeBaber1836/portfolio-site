@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Circle, CircleDot } from "lucide-react";
 
 import { AddReferenceDialog } from "@/components/portal/AddReferenceDialog";
@@ -9,10 +9,11 @@ import { SocialLinksCard } from "@/components/portal/SocialLinksCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { RailSection } from "@/components/shared/PropertyList";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { SiteFavicon } from "@/components/shared/SiteFavicon";
 import { statusBadgeFor } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { requireClient } from "@/lib/auth/guards";
-import { portalProject } from "@/lib/dal/portal";
+import { findAccessibleProjectClient, portalProject } from "@/lib/dal/portal";
 import { formatDate, formatDateTime, formatHours } from "@/lib/format";
 import { featuredSiteOf, hostOf, sitePreviewSrc } from "@/lib/references/preview";
 import { PROJECT_STATUS, serviceLabel } from "@/lib/status";
@@ -39,7 +40,13 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   // Unknown or other clients' projects both 404 — never reveal that an id exists.
   if (!isUuid(id)) notFound();
   const [data, { client }] = await Promise.all([portalProject(id), requireClient()]);
-  if (!data) notFound();
+  if (!data) {
+    const otherClientId = await findAccessibleProjectClient(id);
+    if (otherClientId) {
+      redirect(`/portal/switch?client=${otherClientId}&next=${encodeURIComponent(`/portal/projects/${id}`)}`);
+    }
+    notFound();
+  }
   const { project, milestones, updates, entries, references, loggedSeconds } = data;
   const stepIndex = STEPS.findIndex((s) => s.key === project.status);
   const canAddReferences = !(CLOSED_PROJECT_STATUSES as readonly string[]).includes(project.status);
@@ -57,6 +64,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
         back={{ href: "/portal/projects", label: "Projects" }}
         title={
           <span className="flex flex-wrap items-center gap-3">
+            <SiteFavicon url={hero?.url} fallback="globe" size="md" />
             {project.name} {statusBadgeFor(PROJECT_STATUS, project.status)}
           </span>
         }

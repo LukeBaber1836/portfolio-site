@@ -1,9 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { dollarsToCents, fail, fromZodError, ok, optionalText, runAction, type ActionResult } from "@/lib/actions";
+import { requireAdmin } from "@/lib/auth/guards";
+import { PORTAL_CLIENT_COOKIE, portalClientCookieOptions } from "@/lib/auth/portal-client";
 import {
   addClientContact,
   createClient,
@@ -41,7 +44,12 @@ export async function createClientAction(input: ClientFormInput): Promise<Action
     const { defaultRate, ...rest } = parsed.data;
     const client = await createClient({ ...rest, defaultRateCents: defaultRate, sendInvite: input.sendInvite ?? true });
     revalidatePath("/admin", "layout");
-    const base = input.sendInvite === false ? "Client created" : "Client created and invite sent";
+    const base =
+      input.sendInvite === false
+        ? "Client created"
+        : client.existingLogin
+          ? "Client created — access email sent to existing login"
+          : "Client created and invite sent";
     return ok({ id: client.id }, base + client.emailNotice);
   });
 }
@@ -75,9 +83,13 @@ export async function addContactAction(clientId: string, input: z.input<typeof c
   return runAction(async () => {
     const parsed = contactSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
-    const { emailNotice } = await addClientContact(clientId, parsed.data);
+    const { emailNotice, existingLogin } = await addClientContact(clientId, parsed.data);
     revalidatePath(`/admin/clients/${clientId}`);
-    const base = parsed.data.sendInvite ? "Contact added and invited" : "Contact added";
+    const base = !parsed.data.sendInvite
+      ? "Contact added"
+      : existingLogin
+        ? "Contact linked and notified"
+        : "Contact added and invited";
     return ok(undefined, base + emailNotice);
   });
 }
@@ -96,5 +108,16 @@ export async function removeContactAction(clientId: string, userId: string): Pro
     await removeClientContact(clientId, userId);
     revalidatePath(`/admin/clients/${clientId}`);
     return ok(undefined, "Contact removed");
+  });
+}
+
+/** Pre-selects a client before admin impersonation so "View as" lands on that business. */
+export async function setPortalClientForAdminAction(clientId: string): Promise<ActionResult<undefined>> {
+  return runAction(async () => {
+    await requireAdmin();
+    const parsed = z.string().uuid().safeParse(clientId);
+    if (!parsed.success) return fail("Invalid client.");
+    (await cookies()).set(PORTAL_CLIENT_COOKIE, parsed.data, portalClientCookieOptions());
+    return ok(undefined);
   });
 }

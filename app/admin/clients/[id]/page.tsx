@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { PageTabs } from "@/components/shared/PageTabs";
 import { Property, PropertyList, RailSection } from "@/components/shared/PropertyList";
 import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
+import { SiteFavicon } from "@/components/shared/SiteFavicon";
 import { Stat, StatStrip } from "@/components/shared/StatStrip";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ import { listClientAddedReferences, listProjects } from "@/lib/dal/admin/project
 import { listEntries } from "@/lib/dal/admin/time";
 import { env } from "@/lib/env";
 import { formatMoney, formatRelative } from "@/lib/format";
-import { hostOf } from "@/lib/references/preview";
+import { featuredSiteOf, hostOf } from "@/lib/references/preview";
 import { getSettings } from "@/lib/services/settings";
 
 const TABS = ["overview", "projects", "time", "invoices", "contacts", "analytics", "edit"] as const;
@@ -78,6 +79,11 @@ export default async function ClientDetailPage({
 
   const entryRows = entries.map((e) => ({ ...e.entry, projectName: e.projectName, invoiceStatus: e.invoiceStatus }));
   const href = (t: Tab) => `/admin/clients/${id}${t === "overview" ? "" : `?tab=${t}`}`;
+  const clientSiteUrl =
+    projects
+      .filter((p) => p.project.status !== "cancelled")
+      .map((p) => featuredSiteOf(p.project)?.url)
+      .find((u): u is string => Boolean(u)) ?? null;
 
   return (
     <>
@@ -85,6 +91,7 @@ export default async function ClientDetailPage({
         back={{ href: "/admin/clients", label: "Clients" }}
         title={
           <span className="flex flex-wrap items-center gap-2.5">
+            <SiteFavicon url={clientSiteUrl} fallback="building" size="md" />
             {client.company || client.name}
             {client.status === "archived" && <StatusBadge tone="neutral" label="Archived" />}
           </span>
@@ -267,7 +274,7 @@ export default async function ClientDetailPage({
       )}
 
       {tab === "contacts" && (
-        <section className="max-w-3xl">
+        <section>
           <p className="mb-4 text-[13px] text-fg-2">Everyone here can sign in and see this client&apos;s projects, hours, and invoices.</p>
           <ContactsPanel
             clientId={id}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StripeBadge } from "@/components/shared/StripeBadge";
 import { StatusBadge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { daysOverdue, isOverdue } from "@/lib/billing";
@@ -49,8 +50,9 @@ export function InvoicesTable({
         {rows.map(({ invoice, clientName, clientCompany }) => (
           <TableRow key={invoice.id} className="group relative has-[a:focus-visible]:bg-white/[0.03]">
             <TableCell>
-              <Link href={`${hrefBase}/${invoice.id}`} className="font-medium text-white after:absolute after:inset-0 focus-visible:outline-none">
-                {invoice.number ?? "Draft"}
+              <Link href={`${hrefBase}/${invoice.id}`} className="flex items-center gap-2.5 font-medium text-white after:absolute after:inset-0 focus-visible:outline-none">
+                <StripeBadge />
+                <span>{invoice.number ?? "Draft"}</span>
               </Link>
             </TableCell>
             {showClient && <TableCell className="text-fg-2">{clientCompany || clientName}</TableCell>}

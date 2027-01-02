@@ -294,7 +294,7 @@ async function loadForAction(id: string) {
 export async function finalizeAndSendInvoice(id: string) {
   const { user } = await requireAdmin();
   await assertStripeAccount();
-  const { invoice } = await loadForAction(id);
+  const { invoice, client } = await loadForAction(id);
   if (invoice.status !== "draft") throw new UserError("Only draft invoices can be sent.");
 
   await stripe().invoices.finalizeInvoice(invoice.stripeInvoiceId, { auto_advance: true });
@@ -309,6 +309,7 @@ export async function finalizeAndSendInvoice(id: string) {
         to: c.email,
         content: emails.invoiceSent({
           name: c.name,
+          company: client.company,
           number: synced?.number ?? null,
           totalCents: synced?.amountDueCents ?? invoice.totalCents,
           dueDate: synced?.dueDate ?? null,
@@ -352,7 +353,7 @@ const REMINDER_COOLDOWN_MS = 3 * 86_400_000;
 
 export async function sendInvoiceReminder(id: string) {
   const { user } = await requireAdmin();
-  const { invoice } = await loadForAction(id);
+  const { invoice, client } = await loadForAction(id);
   if (invoice.status !== "open") throw new UserError("Only open invoices need reminders.");
   if (invoice.lastReminderAt && Date.now() - invoice.lastReminderAt.getTime() < REMINDER_COOLDOWN_MS) {
     throw new UserError(`A reminder was already sent ${formatDate(invoice.lastReminderAt)}. Wait a few days before sending another.`);
@@ -365,6 +366,7 @@ export async function sendInvoiceReminder(id: string) {
         to: c.email,
         content: emails.invoiceReminder({
           name: c.name,
+          company: client.company,
           number: invoice.number,
           amountDueCents: invoice.amountDueCents,
           dueDate: invoice.dueDate,

@@ -2,10 +2,11 @@ import "server-only";
 
 import { cache } from "react";
 
-import { and, asc, desc, eq, gte, isNotNull, lt, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, lt, ne, notInArray, sql } from "drizzle-orm";
 
 import { UserError } from "@/lib/actions";
 import { requireClient } from "@/lib/auth/guards";
+import { pickClientFavicons } from "@/lib/auth/portal-client";
 import { db } from "@/lib/db";
 import { businessTzSql } from "@/lib/db/sql";
 import {
@@ -205,6 +206,35 @@ export async function portalProject(id: string) {
   return { project, milestones: ms, updates, entries, references, loggedSeconds };
 }
 
+/**
+ * If a project belongs to one of the user's *other* active client accounts,
+ * return that client id so deep-links from emails can auto-switch instead of 404ing.
+ */
+export async function findAccessibleProjectClient(projectId: string): Promise<string | null> {
+  const { client, clients: userClients } = await requireClient();
+  const otherIds = userClients.map((c) => c.id).filter((id) => id !== client.id);
+  if (otherIds.length === 0) return null;
+  const [row] = await db
+    .select({ clientId: projects.clientId })
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.clientVisible, true), inArray(projects.clientId, otherIds)))
+    .limit(1);
+  return row?.clientId ?? null;
+}
+
+/** Resolves a visible project across *any* active client account this user belongs to (used by review launcher). */
+export async function portalProjectAnyClient(projectId: string) {
+  const { clients: userClients } = await requireClient();
+  const clientIds = userClients.map((c) => c.id);
+  if (clientIds.length === 0) return null;
+  const [project] = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.clientVisible, true), inArray(projects.clientId, clientIds)))
+    .limit(1);
+  return project ?? null;
+}
+
 export async function portalHours(range: { from: Date; to: Date }) {
   const { client } = await requireClient();
   return db
@@ -268,6 +298,54 @@ export async function portalInvoice(id: string) {
       .where(eq(invoiceLineItems.invoiceId, id)),
   ]);
   return { invoice, entries, items };
+}
+
+/**
+ * If a non-draft invoice belongs to one of the user's *other* active client accounts,
+ * return that client id so deep-links from emails can auto-switch instead of 404ing.
+ */
+export async function findAccessibleInvoiceClient(invoiceId: string): Promise<string | null> {
+  const { client, clients: userClients } = await requireClient();
+  const otherIds = userClients.map((c) => c.id).filter((id) => id !== client.id);
+  if (otherIds.length === 0) return null;
+  const [row] = await db
+    .select({ clientId: invoices.clientId })
+    .from(invoices)
+    .where(and(eq(invoices.id, invoiceId), ne(invoices.status, "draft"), inArray(invoices.clientId, otherIds)))
+    .limit(1);
+  return row?.clientId ?? null;
+}
+
+/**
+ * Best website favicon URL for each of the signed-in user's active client accounts,
+ * derived from each business's primary visible project site (same priority as the overview hero).
+ */
+export async function portalClientFavicons(): Promise<Record<string, string>> {
+  const { clients: userClients } = await requireClient();
+  if (userClients.length === 0) return {};
+
+  const rows = await db
+    .select({
+      clientId: projects.clientId,
+      status: projects.status,
+      productionUrl: projects.productionUrl,
+      devUrl: projects.devUrl,
+      featuredSite: projects.featuredSite,
+    })
+    .from(projects)
+    .where(
+      and(
+        inArray(projects.clientId, userClients.map((c) => c.id)),
+        eq(projects.clientVisible, true),
+        ne(projects.status, "cancelled"),
+      ),
+    )
+    .orderBy(
+      sql`case ${projects.status} when 'review' then 0 when 'in_progress' then 1 when 'planned' then 2 when 'on_hold' then 3 else 4 end`,
+      desc(projects.updatedAt),
+    );
+
+  return pickClientFavicons(rows);
 }
 
 export async function portalOpenInvoiceCount() {

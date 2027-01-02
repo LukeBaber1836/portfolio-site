@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Link2, StickyNote } from "lucide-react";
+import { StickyNote } from "lucide-react";
 
+import { SiteFavicon } from "@/components/shared/SiteFavicon";
 import type { ProjectReference } from "@/lib/db/schema";
 import { formatDate } from "@/lib/format";
 import { hostOf } from "@/lib/references/preview";
@@ -11,15 +12,13 @@ export function ClientReferencesList({ rows }: { rows: { reference: ProjectRefer
     <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
       {rows.map(({ reference: r, projectName }) => (
         <li key={r.id} className="flex items-center gap-3 px-3 py-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-2">
-            {r.kind === "link" && r.faviconUrl ? (
-              <img src={r.faviconUrl} alt="" loading="lazy" className="size-4 rounded-sm" />
-            ) : r.kind === "link" ? (
-              <Link2 className="size-4 text-fg-3" aria-hidden />
-            ) : (
+          {r.kind === "link" ? (
+            <SiteFavicon faviconUrl={r.faviconUrl} url={r.url} fallback="globe" size="md" />
+          ) : (
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-white/[0.04]">
               <StickyNote className="size-4 text-fg-3" aria-hidden />
-            )}
-          </span>
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             {r.url ? (
               <a href={r.url} target="_blank" rel="noopener noreferrer" className="block truncate text-[13px] text-white hover:underline">

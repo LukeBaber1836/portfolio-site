@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { SiteFavicon } from "@/components/shared/SiteFavicon";
 import { SlidingTabs } from "@/components/shared/SlidingTabs";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -67,15 +68,21 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map(({ client, activeProjects, unbilledSeconds, outstandingCents }) => (
+              {rows.map(({ client, activeProjects, unbilledSeconds, outstandingCents, siteUrl }) => (
                 <TableRow key={client.id} className="relative">
                   <TableCell className="py-2.5">
                     {/* Stretched link: the whole row navigates. */}
-                    <Link href={`/admin/clients/${client.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:bg-white/[0.03]">
-                      <span className="block text-sm font-medium text-white">{client.company || client.name}</span>
-                      <span className="block text-xs text-fg-3">
-                        {client.company ? `${client.name} · ` : ""}
-                        {client.email}
+                    <Link
+                      href={`/admin/clients/${client.id}`}
+                      className="flex items-center gap-3 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:bg-white/[0.03]"
+                    >
+                      <SiteFavicon url={siteUrl} fallback="building" size="md" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-white">{client.company || client.name}</span>
+                        <span className="block truncate text-xs text-fg-3">
+                          {client.company ? `${client.name} · ` : ""}
+                          {client.email}
+                        </span>
                       </span>
                     </Link>
                   </TableCell>

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 
 import { auth } from "@/lib/auth/server";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -11,6 +11,7 @@ import { clientMembers, clients, invoices, projects, timeEntries } from "@/lib/d
 import { UserError } from "@/lib/actions";
 import { emails } from "@/lib/email/messages";
 import { emailRedirectNotice, sendEmail } from "@/lib/email/send";
+import { featuredSiteOf } from "@/lib/references/preview";
 import { audit } from "@/lib/services/audit";
 import { provisionStorage, revokeUploadShares } from "@/lib/storage/filebrowser";
 import { normalizeStoragePath } from "@/lib/storage/paths";
@@ -18,16 +19,39 @@ import { assertStripeAccount, stripe } from "@/lib/stripe/client";
 
 export async function listClients() {
   await requireAdmin();
-  const rows = await db
-    .select({
-      client: clients,
-      activeProjects: sql<number>`(select count(*)::int from ${projects} p where p.client_id = "clients"."id" and p.status in ('planned','in_progress','review'))`,
-      outstandingCents: sql<number>`coalesce((select sum(i.amount_due_cents)::int from ${invoices} i where i.client_id = "clients"."id" and i.status = 'open'), 0)`,
-      unbilledSeconds: sql<number>`coalesce((select sum(t.duration_seconds)::int from ${timeEntries} t join ${projects} p on p.id = t.project_id where p.client_id = "clients"."id" and t.billable and t.invoice_id is null and t.ended_at is not null), 0)`,
-    })
-    .from(clients)
-    .orderBy(asc(clients.status), asc(clients.name));
-  return rows;
+  const [rows, projectSites] = await Promise.all([
+    db
+      .select({
+        client: clients,
+        activeProjects: sql<number>`(select count(*)::int from ${projects} p where p.client_id = "clients"."id" and p.status in ('planned','in_progress','review'))`,
+        outstandingCents: sql<number>`coalesce((select sum(i.amount_due_cents)::int from ${invoices} i where i.client_id = "clients"."id" and i.status = 'open'), 0)`,
+        unbilledSeconds: sql<number>`coalesce((select sum(t.duration_seconds)::int from ${timeEntries} t join ${projects} p on p.id = t.project_id where p.client_id = "clients"."id" and t.billable and t.invoice_id is null and t.ended_at is not null), 0)`,
+      })
+      .from(clients)
+      .orderBy(asc(clients.status), asc(clients.name)),
+    db
+      .select({
+        clientId: projects.clientId,
+        productionUrl: projects.productionUrl,
+        devUrl: projects.devUrl,
+        featuredSite: projects.featuredSite,
+      })
+      .from(projects)
+      .where(ne(projects.status, "cancelled"))
+      .orderBy(
+        sql`case ${projects.status} when 'review' then 0 when 'in_progress' then 1 when 'planned' then 2 when 'on_hold' then 3 else 4 end`,
+        desc(projects.updatedAt),
+      ),
+  ]);
+
+  const siteByClient = new Map<string, string>();
+  for (const p of projectSites) {
+    if (siteByClient.has(p.clientId)) continue;
+    const site = featuredSiteOf(p);
+    if (site) siteByClient.set(p.clientId, site.url);
+  }
+
+  return rows.map((r) => ({ ...r, siteUrl: siteByClient.get(r.client.id) ?? null }));
 }
 
 export async function getClient(id: string) {
@@ -155,7 +179,15 @@ export async function createClient(input: CreateClientInput) {
 
   let emailNotice = "";
   if (input.sendInvite) {
-    const result = await sendEmail({ to: input.email, content: emails.invite({ name: input.name, email: input.email, company: input.company }) });
+    const content = authUser.created
+      ? emails.invite({ name: input.name, email: input.email, company: input.company })
+      : emails.portalAccessAdded({
+          name: input.name,
+          email: input.email,
+          company: input.company || input.name,
+          clientId: client.id,
+        });
+    const result = await sendEmail({ to: input.email, content });
     emailNotice = emailRedirectNotice([result]);
   }
 
@@ -164,10 +196,10 @@ export async function createClient(input: CreateClientInput) {
     action: "client.created",
     entityType: "client",
     entityId: client.id,
-    metadata: { stripeCustomerId: customer.id, invited: input.sendInvite },
+    metadata: { stripeCustomerId: customer.id, invited: input.sendInvite, existingLogin: !authUser.created },
   });
   const storageNotice = await provisionStorage({ client }, admin.id);
-  return { ...client, emailNotice: emailNotice + storageNotice };
+  return { ...client, existingLogin: !authUser.created, emailNotice: emailNotice + storageNotice };
 }
 
 export type UpdateClientInput = Partial<Omit<CreateClientInput, "sendInvite" | "email">> & { email?: string };
@@ -238,23 +270,44 @@ export async function addClientContact(clientId: string, input: { name: string; 
 
   let emailNotice = "";
   if (input.sendInvite) {
-    const result = await sendEmail({ to: input.email, content: emails.invite({ name: input.name, email: input.email, company: client.company }) });
+    const content = authUser.created
+      ? emails.invite({ name: input.name, email: input.email, company: client.company })
+      : emails.portalAccessAdded({
+          name: input.name,
+          email: input.email,
+          company: client.company || client.name,
+          clientId: client.id,
+        });
+    const result = await sendEmail({ to: input.email, content });
     emailNotice = emailRedirectNotice([result]);
   }
-  await audit({ actorUserId: admin.id, action: "client.contact_added", entityType: "client", entityId: clientId, metadata: { email: input.email } });
-  return { emailNotice };
+  await audit({ actorUserId: admin.id, action: "client.contact_added", entityType: "client", entityId: clientId, metadata: { email: input.email, existingLogin: !authUser.created } });
+  return { emailNotice, existingLogin: !authUser.created };
 }
 
 export async function resendInvite(clientId: string, userId: string) {
   const { user: admin } = await requireAdmin();
   const [row] = await db
-    .select({ name: authUsers.name, email: authUsers.email, company: clients.company })
+    .select({ name: authUsers.name, email: authUsers.email, company: clients.company, clientName: clients.name })
     .from(clientMembers)
     .innerJoin(authUsers, eq(authUsers.id, clientMembers.userId))
     .innerJoin(clients, eq(clients.id, clientMembers.clientId))
     .where(and(eq(clientMembers.clientId, clientId), eq(clientMembers.userId, userId)));
   if (!row) throw new UserError("Contact not found.");
-  const result = await sendEmail({ to: row.email, content: emails.invite(row) });
+  const [alreadyJoinedElsewhere] = await db
+    .select({ clientId: clientMembers.clientId })
+    .from(clientMembers)
+    .where(and(eq(clientMembers.userId, userId), isNotNull(clientMembers.joinedAt)))
+    .limit(1);
+  const content = alreadyJoinedElsewhere
+    ? emails.portalAccessAdded({
+        name: row.name,
+        email: row.email,
+        company: row.company || row.clientName,
+        clientId,
+      })
+    : emails.invite(row);
+  const result = await sendEmail({ to: row.email, content });
   await db
     .update(clientMembers)
     .set({ invitedAt: new Date() })

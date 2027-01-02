@@ -128,7 +128,13 @@ async function notifyPaid(invoice: Invoice) {
     ...contacts.map((c) =>
       sendEmail({
         to: c.email,
-        content: emails.paymentThanks({ name: c.name, number: invoice.number, amountCents: invoice.amountPaidCents, invoiceId: invoice.id }),
+        content: emails.paymentThanks({
+          name: c.name,
+          company: client?.company,
+          number: invoice.number,
+          amountCents: invoice.amountPaidCents,
+          invoiceId: invoice.id,
+        }),
         idempotencyKey: `paid-${invoice.id}-${c.email}`,
       }),
     ),
@@ -218,7 +224,7 @@ export async function reconcileOpenInvoices(opts: { clientId?: string; staleAfte
 /** Open invoices whose due date has passed (for cron reminders). */
 export async function listOverdueInvoices() {
   return db
-    .select({ invoice: invoices, clientName: clients.name })
+    .select({ invoice: invoices, clientName: clients.name, clientCompany: clients.company })
     .from(invoices)
     .innerJoin(clients, eq(clients.id, invoices.clientId))
     .where(and(eq(invoices.status, "open"), isNotNull(invoices.dueDate), sql`${invoices.dueDate} < (now() at time zone 'America/Chicago')::date`));

@@ -37,7 +37,11 @@ export function FeaturedSiteCard({
           <span className="size-2.5 rounded-full bg-white/10" />
         </span>
         <span className="mx-auto flex h-6 min-w-0 max-w-sm flex-1 items-center justify-center gap-1.5 rounded-md bg-white/[0.04] px-3 text-xs text-fg-3">
-          {favicon && <img src={favicon} alt="" className="size-3.5 shrink-0 rounded-sm" />}
+          {favicon && (
+            <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-white">
+              <img src={favicon} alt="" className="size-3 shrink-0 rounded-[2px] object-contain" />
+            </span>
+          )}
           <span className="truncate">{host}</span>
         </span>
         <span aria-hidden className="w-[42px]" />
@@ -54,7 +58,13 @@ export function FeaturedSiteCard({
           />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-3">
-            {favicon ? <img src={favicon} alt="" className="size-10 rounded-md" /> : <Globe className="size-8 text-fg-3" aria-hidden />}
+            {favicon ? (
+              <span className="flex size-12 items-center justify-center rounded-lg bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+                <img src={favicon} alt="" className="size-8 rounded-sm object-contain" />
+              </span>
+            ) : (
+              <Globe className="size-8 text-fg-3" aria-hidden />
+            )}
             <span className="text-xs text-fg-3">Preview coming soon</span>
           </div>
         )}

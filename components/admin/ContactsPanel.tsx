@@ -5,8 +5,9 @@ import { useState } from "react";
 import { Eye, Mail, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { addContactAction, removeContactAction, resendInviteAction } from "@/app/admin/_actions/clients";
+import { addContactAction, removeContactAction, resendInviteAction, setPortalClientForAdminAction } from "@/app/admin/_actions/clients";
 import { ActionButton } from "@/components/shared/ActionButton";
+import { EmailProviderIcon } from "@/components/shared/EmailProviderIcon";
 import { FormField, TextInput } from "@/components/shared/FormField";
 import { StatusBadge } from "@/components/ui/badge";
 import { SubmitButton } from "@/components/shared/SubmitButton";
@@ -70,7 +71,10 @@ export function ContactsPanel({ clientId, members }: { clientId: string; members
               <p className="truncate text-[13px] text-white">
                 {m.name} {m.role === "owner" && <span className="text-xs text-fg-3">· primary</span>}
               </p>
-              <p className="truncate text-xs text-fg-3">{m.email}</p>
+              <p className="flex items-center gap-1.5 truncate text-xs text-fg-3">
+                <EmailProviderIcon email={m.email} />
+                <span className="truncate">{m.email}</span>
+              </p>
             </div>
             <StatusBadge tone={m.joinedAt ? "success" : "neutral"} label={m.statusLabel} />
             <div className="flex gap-1">
@@ -79,6 +83,8 @@ export function ContactsPanel({ clientId, members }: { clientId: string; members
                 size="sm"
                 title="See the portal exactly as this contact does (1 hour max)"
                 onClick={async () => {
+                  const preset = await setPortalClientForAdminAction(clientId);
+                  if (!preset.ok) return toast.error(preset.error);
                   const { error } = await authClient.admin.impersonateUser({ userId: m.userId });
                   if (error) return toast.error("Couldn't start view-as session.");
                   router.push("/portal");

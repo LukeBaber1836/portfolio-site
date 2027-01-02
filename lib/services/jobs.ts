@@ -24,7 +24,7 @@ export async function runInvoiceReminders() {
   await reconcileOpenInvoices({ staleAfterMs: 0 });
   const overdue = await listOverdueInvoices();
   let sent = 0;
-  for (const { invoice } of overdue) {
+  for (const { invoice, clientCompany } of overdue) {
     const last = invoice.lastReminderAt?.getTime() ?? 0;
     if (Date.now() - last < REMINDER_EVERY_DAYS * 86_400_000) continue;
     const contacts = await clientContacts(invoice.clientId);
@@ -33,6 +33,7 @@ export async function runInvoiceReminders() {
         to: c.email,
         content: emails.invoiceReminder({
           name: c.name,
+          company: clientCompany,
           number: invoice.number,
           amountDueCents: invoice.amountDueCents,
           dueDate: invoice.dueDate,
@@ -123,9 +124,15 @@ export async function runWeeklySummaries(now = new Date()) {
   if (!byClient.size) return { clients: 0, sent: 0 };
 
   const recipients = await db
-    .select({ clientId: clientMembers.clientId, name: authUsers.name, email: authUsers.email })
+    .select({
+      clientId: clientMembers.clientId,
+      company: clients.company,
+      name: authUsers.name,
+      email: authUsers.email,
+    })
     .from(clientMembers)
     .innerJoin(authUsers, eq(authUsers.id, clientMembers.userId))
+    .innerJoin(clients, eq(clients.id, clientMembers.clientId))
     .where(and(inArray(clientMembers.clientId, [...byClient.keys()]), eq(clientMembers.emailWeeklySummary, true)));
 
   let sent = 0;
@@ -133,7 +140,14 @@ export async function runWeeklySummaries(now = new Date()) {
     const rows = byClient.get(r.clientId)!;
     await sendEmail({
       to: r.email,
-      content: emails.weeklySummary({ name: r.name, weekLabel, rows, totalSeconds: rows.reduce((s, x) => s + x.seconds, 0) }),
+      content: emails.weeklySummary({
+        name: r.name,
+        company: r.company,
+        clientId: r.clientId,
+        weekLabel,
+        rows,
+        totalSeconds: rows.reduce((s, x) => s + x.seconds, 0),
+      }),
       idempotencyKey: `weekly-${r.clientId}-${weekKey}-${r.email}`,
     });
     sent++;

@@ -6,6 +6,7 @@ import { AttentionList, type AttentionItem } from "@/components/shared/Attention
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
 import { Stat, StatStrip } from "@/components/shared/StatStrip";
+import { StripeBadge } from "@/components/shared/StripeBadge";
 import { Button } from "@/components/ui/button";
 import { fillWeeks } from "@/lib/charts";
 import { pendingInviteCount } from "@/lib/dal/admin/clients";
@@ -140,11 +141,14 @@ export default async function AdminDashboard() {
                     href={`/admin/invoices/${invoice.id}`}
                     className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.025]"
                   >
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13px] text-white">{clientName}</span>
-                      <span className="block text-xs text-fg-3">
-                        {invoice.number ?? "Invoice"}
-                        {invoice.paidAt ? ` · ${formatRelative(invoice.paidAt)}` : ""}
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <StripeBadge size="sm" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] text-white">{clientName}</span>
+                        <span className="block text-xs text-fg-3">
+                          {invoice.number ?? "Invoice"}
+                          {invoice.paidAt ? ` · ${formatRelative(invoice.paidAt)}` : ""}
+                        </span>
                       </span>
                     </span>
                     <span className="text-[13px] tabular-nums text-white">{formatMoney(invoice.amountPaidCents)}</span>
@@ -160,7 +164,7 @@ export default async function AdminDashboard() {
         <section className="lg:col-span-2">
           <SectionHeader title="Active projects" count={projects.length || undefined} action={<SectionLink href="/admin/projects">All projects</SectionLink>} />
           <ProjectsList
-            rows={projects.map((p) => ({ project: p, clientName: p.clientName, loggedSeconds: p.loggedSeconds }))}
+            rows={projects.map((p) => ({ project: p, clientName: p.clientName, clientCompany: p.clientCompany, loggedSeconds: p.loggedSeconds }))}
             showClient
             emptyTitle={pendingInvites ? `No active projects · ${plural(pendingInvites, "invite")} pending` : "No active projects"}
             emptyAction={

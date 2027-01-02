@@ -1,9 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { fail, fromZodError, ok, runAction, type ActionResult } from "@/lib/actions";
+import { requireClient } from "@/lib/auth/guards";
+import { PORTAL_CLIENT_COOKIE, clientDisplayName, portalClientCookieOptions } from "@/lib/auth/portal-client";
 import {
   portalDeleteFile,
   portalFolderFiles,
@@ -20,6 +23,19 @@ import {
 import { serviceType, uploadKind } from "@/lib/db/schema";
 import { normalizeUrl } from "@/lib/references/preview";
 import { MAX_SOCIAL_LINKS } from "@/lib/socials";
+
+export async function switchPortalClientAction(clientId: string): Promise<ActionResult<{ clientId: string; label: string }>> {
+  return runAction(async () => {
+    const parsed = z.string().uuid().safeParse(clientId);
+    if (!parsed.success) return fail("Invalid account.");
+    const { clients } = await requireClient();
+    const target = clients.find((c) => c.id === parsed.data);
+    if (!target) return fail("You don't have access to that account.");
+    (await cookies()).set(PORTAL_CLIENT_COOKIE, target.id, portalClientCookieOptions());
+    revalidatePath("/portal", "layout");
+    return ok({ clientId: target.id, label: clientDisplayName(target) });
+  });
+}
 
 const requestSchema = z.object({
   title: z.string().trim().min(3, "Give your request a short title").max(160),

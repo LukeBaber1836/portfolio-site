@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Property, PropertyList, RailSection } from "@/components/shared/PropertyList";
 import { SectionHeader, SectionLink } from "@/components/shared/SectionHeader";
+import { SiteFavicon } from "@/components/shared/SiteFavicon";
 import { statusBadgeFor } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { getConnectionSummary } from "@/lib/analytics";
@@ -31,6 +32,7 @@ import { getProject } from "@/lib/dal/admin/projects";
 import { listSiteComments } from "@/lib/dal/admin/site-comments";
 import { listEntries } from "@/lib/dal/admin/time";
 import { formatDate, formatDateTime, formatHours, formatMoney } from "@/lib/format";
+import { featuredSiteOf } from "@/lib/references/preview";
 import { getSettings } from "@/lib/services/settings";
 import { PROJECT_STATUS_ADMIN, serviceLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -66,6 +68,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const budgetPct = project.budgetHours ? Math.round((loggedSeconds / 3600 / project.budgetHours) * 100) : null;
   const billing = project.billingType === "fixed" ? `Fixed ${formatMoney(project.fixedPriceCents ?? 0)}` : `${formatMoney(rate)}/h${project.rateCents != null ? " (override)" : ""}`;
   const clientLabel = client.company || client.name;
+  const site = featuredSiteOf(project);
 
   return (
     <>
@@ -73,6 +76,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         back={{ href: `/admin/clients/${client.id}?tab=projects`, label: clientLabel }}
         title={
           <span className="flex flex-wrap items-center gap-2.5">
+            <SiteFavicon url={site?.url} fallback="globe" size="md" />
             {project.name}
             {statusBadgeFor(PROJECT_STATUS_ADMIN, project.status)}
             {!project.clientVisible && (

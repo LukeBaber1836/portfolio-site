@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FileDown, Lock } from "lucide-react";
 
 import { InvoiceStatusBadge } from "@/components/admin/InvoicesTable";
@@ -7,7 +7,7 @@ import { Disclosure } from "@/components/shared/Disclosure";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { isOverdue } from "@/lib/billing";
-import { portalInvoice } from "@/lib/dal/portal";
+import { findAccessibleInvoiceClient, portalInvoice } from "@/lib/dal/portal";
 import { formatDate, formatDuration, formatHours, formatMoney } from "@/lib/format";
 
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/.test(s);
@@ -22,7 +22,13 @@ export default async function PortalInvoicePage({ params }: { params: Promise<{ 
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const data = await portalInvoice(id);
-  if (!data) notFound();
+  if (!data) {
+    const otherClientId = await findAccessibleInvoiceClient(id);
+    if (otherClientId) {
+      redirect(`/portal/switch?client=${otherClientId}&next=${encodeURIComponent(`/portal/invoices/${id}`)}`);
+    }
+    notFound();
+  }
   const { invoice, entries, items } = data;
   const overdue = isOverdue(invoice.status, invoice.dueDate);
 

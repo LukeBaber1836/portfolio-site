@@ -2,8 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { PORTAL_CLIENT_COOKIE, pickActiveMembership } from "@/lib/auth/portal-client";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { clientMembers, clients, type Client } from "@/lib/db/schema";
@@ -50,10 +52,12 @@ export async function requireAdmin() {
 export type ClientContext = {
   user: SessionUser;
   client: Client;
+  /** Every active client account the signed-in user belongs to, oldest invite first. */
+  clients: Client[];
   impersonatedBy: string | null;
 };
 
-/** Portal pages and actions: resolves the client the signed-in user belongs to. */
+/** Portal pages and actions: resolves the active client the signed-in user is viewing. */
 export const requireClient = cache(async (): Promise<ClientContext> => {
   const session = await requireUser("/portal");
   const rows = await db
@@ -61,17 +65,18 @@ export const requireClient = cache(async (): Promise<ClientContext> => {
     .from(clientMembers)
     .innerJoin(clients, eq(clients.id, clientMembers.clientId))
     .where(and(eq(clientMembers.userId, session.user.id), eq(clients.status, "active")))
-    .orderBy(asc(clientMembers.invitedAt))
-    .limit(1);
+    .orderBy(asc(clientMembers.invitedAt), asc(clients.id));
 
-  const row = rows[0];
-  if (!row) {
+  if (rows.length === 0) {
     // Admins without a client membership belong in the admin console.
     if (isAdmin(session.user)) redirect("/admin");
     redirect("/unlinked");
   }
 
-  if (!row.joinedAt) {
+  const preferredClientId = (await cookies()).get(PORTAL_CLIENT_COOKIE)?.value;
+  const row = pickActiveMembership(rows, preferredClientId)!;
+
+  if (!session.impersonatedBy && !row.joinedAt) {
     await db
       .update(clientMembers)
       .set({ joinedAt: new Date() })
@@ -84,5 +89,10 @@ export const requireClient = cache(async (): Promise<ClientContext> => {
       );
   }
 
-  return { user: session.user, client: row.client, impersonatedBy: session.impersonatedBy };
+  return {
+    user: session.user,
+    client: row.client,
+    clients: rows.map((r) => r.client),
+    impersonatedBy: session.impersonatedBy,
+  };
 });

@@ -29,11 +29,14 @@ export function AccountSettings({
   user,
   prefs,
   security,
+  activeBusinessName,
 }: {
   user: { name: string; email: string };
   prefs: { emailUpdates: boolean; emailWeeklySummary: boolean };
   /** Loaded on the server; mutations call router.refresh() to reload it. */
   security: { providers: string[]; sessions: SessionRow[] };
+  /** Shown on email notification preferences when the user belongs to multiple businesses. */
+  activeBusinessName?: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -129,7 +132,14 @@ export function AccountSettings({
         </form>
       </SettingsSection>
 
-      <SettingsSection title="Email notifications" description="Invoices, receipts, and security emails are always sent.">
+      <SettingsSection
+        title="Email notifications"
+        description={
+          activeBusinessName
+            ? `Applies to ${activeBusinessName}. Invoices, receipts, and security emails are always sent.`
+            : "Invoices, receipts, and security emails are always sent."
+        }
+      >
         <div className="divide-y divide-line rounded-lg border border-line bg-surface">
           <PrefRow
             id="pref-updates"

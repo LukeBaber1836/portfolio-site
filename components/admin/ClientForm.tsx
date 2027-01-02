@@ -129,7 +129,9 @@ export function ClientForm({
               <Label htmlFor="send-invite" className="text-sm font-normal text-white">
                 Email a portal invite now
               </Label>
-              <p className="mt-0.5 text-xs leading-5 text-fg-3">Creates their login and sends a branded welcome email with a set-password link. A Stripe customer is created either way.</p>
+              <p className="mt-0.5 text-xs leading-5 text-fg-3">
+                Creates their login and sends a welcome email, or links this business to their existing login if they already have one. A Stripe customer is created either way.
+              </p>
             </div>
             <Switch id="send-invite" checked={sendInvite} onCheckedChange={setSendInvite} />
           </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InvoiceStatusBadge, invoiceStatusKey } from "@/components/admin/InvoicesTable";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { StripeBadge } from "@/components/shared/StripeBadge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { portalInvoices } from "@/lib/dal/portal";
@@ -47,9 +48,10 @@ export default async function PortalInvoicesPage() {
                     <TableCell>
                       <Link
                         href={`/portal/invoices/${invoice.id}`}
-                        className="font-medium text-white after:absolute after:inset-0 focus-visible:outline-none"
+                        className="flex items-center gap-2.5 font-medium text-white after:absolute after:inset-0 focus-visible:outline-none"
                       >
-                        {invoice.number ?? "Invoice"}
+                        <StripeBadge />
+                        <span>{invoice.number ?? "Invoice"}</span>
                       </Link>
                     </TableCell>
                     <TableCell className="hidden text-fg-3 sm:table-cell">{formatDate(invoice.finalizedAt ?? invoice.createdAt, "MMM d, yyyy")}</TableCell>

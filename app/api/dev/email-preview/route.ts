@@ -7,12 +7,42 @@ import { env } from "@/lib/env";
 // Development-only visual preview of every transactional template: /api/dev/email-preview?t=invite
 const SAMPLES = {
   invite: () => emails.invite({ name: "Sarah Jones", email: "sarah@acme.com", company: "Acme Landscaping" }),
+  accessAdded: () =>
+    emails.portalAccessAdded({
+      name: "Rachel Baber",
+      email: "rachel@example.com",
+      company: "Cowgirl Beef",
+      clientId: "demo-client-id",
+    }),
   otp: () => emails.otp({ name: "Sarah Jones", code: "482913", type: "forget-password" }),
   invoice: () =>
-    emails.invoiceSent({ name: "Sarah Jones", number: "LB-0012", totalCents: 72500, dueDate: "2026-09-28", invoiceId: "demo", hostedUrl: null }),
-  paid: () => emails.paymentThanks({ name: "Sarah Jones", number: "LB-0012", amountCents: 72500, invoiceId: "demo" }),
+    emails.invoiceSent({
+      name: "Sarah Jones",
+      company: "Acme Landscaping",
+      number: "LB-0012",
+      totalCents: 72500,
+      dueDate: "2026-09-28",
+      invoiceId: "demo",
+      hostedUrl: null,
+    }),
+  paid: () =>
+    emails.paymentThanks({
+      name: "Sarah Jones",
+      company: "Acme Landscaping",
+      number: "LB-0012",
+      amountCents: 72500,
+      invoiceId: "demo",
+    }),
   reminder: () =>
-    emails.invoiceReminder({ name: "Sarah Jones", number: "LB-0012", amountDueCents: 72500, dueDate: "2026-09-10", overdue: true, invoiceId: "demo" }),
+    emails.invoiceReminder({
+      name: "Sarah Jones",
+      company: "Acme Landscaping",
+      number: "LB-0012",
+      amountDueCents: 72500,
+      dueDate: "2026-09-10",
+      overdue: true,
+      invoiceId: "demo",
+    }),
   update: () =>
     emails.projectUpdate({
       name: "Sarah Jones",
@@ -23,6 +53,8 @@ const SAMPLES = {
   weekly: () =>
     emails.weeklySummary({
       name: "Sarah Jones",
+      company: "Acme Landscaping",
+      clientId: "demo-client-id",
       weekLabel: "last week (Sep 7–13)",
       rows: [
         { project: "Website redesign", seconds: 34200 },

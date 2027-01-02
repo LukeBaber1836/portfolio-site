@@ -8,17 +8,16 @@ import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 // Rendered client-side so marketing pages stay static; the session is read from /api/auth.
-// Solid gold to log in; gold outline once signed in (as before the flat restyle).
 const HeaderAuthButton = ({ className }: { className?: string }) => {
   const { data } = authClient.useSession();
   const user = data?.user as { role?: string | null } | undefined;
   const href = user ? (user.role === "admin" ? "/admin" : "/portal") : "/login";
-  const label = user ? (user.role === "admin" ? "Admin" : "Client portal") : "Login";
+  const label = user ? "Portal" : "Login";
 
   return (
     <Button
       asChild
-      variant={user ? "outlineGold" : "default"}
+      variant="default"
       className={cn("overflow-hidden min-[1800px]:h-11 min-[1800px]:px-5 min-[1800px]:text-base", className)}
     >
       <Link href={href}>

@@ -24,7 +24,9 @@ function Thumbnail({ reference }: { reference: ProjectReference }) {
     <div className="flex size-full flex-col items-center justify-center gap-2 bg-surface-2">
       {reference.kind === "link" ? (
         reference.faviconUrl ? (
-          <img src={reference.faviconUrl} alt="" loading="lazy" className="size-8 rounded-md" />
+          <span className="flex size-11 items-center justify-center rounded-lg bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+            <img src={reference.faviconUrl} alt="" loading="lazy" className="size-7 rounded-sm object-contain" />
+          </span>
         ) : (
           <Link2 className="size-6 text-fg-3" aria-hidden />
         )
